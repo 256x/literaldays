@@ -3,11 +3,40 @@ package main
 import (
 	"fmt"
 	"maps"
+	"regexp"
 	"slices"
 	"strings"
+	"time"
 	"unicode"
 	"unicode/utf8"
 )
+
+// daily matches the file names of posts written for one particular day. The
+// monthly compilations and other pages are not.
+var daily = regexp.MustCompile(`^\d{8}($|_)`)
+
+// sameDay returns one post per earlier year written on p's month and day.
+// posts is newest first. Of several in a year, the first written wins.
+func sameDay(p *Page, posts []*Page) []*Page {
+	if !daily.MatchString(p.Base) {
+		return nil
+	}
+	var out []*Page
+	for _, q := range posts {
+		if !daily.MatchString(q.Base) || q.Date.Year() >= p.Date.Year() ||
+			q.Date.Month() != p.Date.Month() || q.Date.Day() != p.Date.Day() {
+			continue
+		}
+		if n := len(out); n > 0 && out[n-1].Date.Year() == q.Date.Year() {
+			if q.Base < out[n-1].Base {
+				out[n-1] = q
+			}
+			continue
+		}
+		out = append(out, q)
+	}
+	return out
+}
 
 // singles writes one page per diary post, linked to its neighbours.
 func (b *builder) singles() error {
@@ -24,6 +53,7 @@ func (b *builder) singles() error {
 		of = append(of, p)
 		v := View{Title: p.Title, Page: p}
 		if i, ok := index[p]; ok {
+			v.Same = sameDay(p, posts)
 			if i+1 < len(posts) {
 				v.Prev = posts[i+1]
 			}
@@ -44,6 +74,7 @@ func (b *builder) home() error {
 	v := View{}
 	if len(posts) > 0 {
 		v.Page = posts[0]
+		v.Same = sameDay(posts[0], posts)
 	}
 	if len(posts) > 1 {
 		v.Prev = posts[1]
@@ -84,10 +115,28 @@ func (b *builder) archives() error {
 			months[p.Date.Format("200601")] = true
 		}
 	}
+	// Month tags, oldest first, so that each can link to its neighbours.
+	var monthly []string
+	for slug := range terms {
+		if _, err := time.Parse("200601", slug); err == nil {
+			monthly = append(monthly, slug)
+		}
+	}
+	slices.Sort(monthly)
+
 	for slug, pages := range terms {
 		first, size := utf8.DecodeRuneInString(slug)
 		title := string(unicode.ToUpper(first)) + slug[size:]
-		if err := b.html("/archive/"+slug+"/", "list", View{Title: title, Pages: listOrder(pages)}); err != nil {
+		v := View{Title: title, Pages: listOrder(pages)}
+		if i, ok := slices.BinarySearch(monthly, slug); ok {
+			if i > 0 {
+				v.Older = "/archive/" + monthly[i-1] + "/"
+			}
+			if i+1 < len(monthly) {
+				v.Newer = "/archive/" + monthly[i+1] + "/"
+			}
+		}
+		if err := b.html("/archive/"+slug+"/", "list", v); err != nil {
 			return err
 		}
 	}

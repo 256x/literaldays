@@ -3,8 +3,10 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 // writeSite creates a site from path -> content.
@@ -35,6 +37,7 @@ func testSite() map[string]string {
 		"content/of/b.md":      post("2020-01-02", `tags = ["202001"]`, "@card https://www.example.test/of/a/\n\n[x](/about/)"),
 		"content/hoge/h1.md":   post("2020-01-03", `tags = ["hoge"]`, "one"),
 		"content/hoge/h2.md":   post("2020-01-04", `tags = ["hoge"]`, "@two https://h.test/"),
+		"content/of/z.md":      post("2019-11-01", `tags = ["201911"]`, "old"),
 		"content/about.md":     "---\ntitle: about\nlayout: about\n---\nhi",
 		"content/archives.md":  "---\ntitle: archives\nlayout: archives\nurl: /archives\n---\n",
 		"templates/base.html":  `{{ .Title }}|{{ template "main" . }}|{{ with .Site.Latest }}latest={{ .HogeNum }}{{ end }}`,
@@ -45,7 +48,7 @@ func testSite() map[string]string {
 	for name, body := range map[string]string{
 		"home":     `{{ .Page.Base }} prev={{ with .Prev }}{{ .Base }}{{ end }}`,
 		"single":   `prev={{ with .Prev }}{{ .Base }}{{ end }} next={{ with .Next }}{{ .Base }}{{ end }} {{ .Page.Content }}`,
-		"list":     `{{ range .Pages }}{{ .Base }},{{ end }}`,
+		"list":     `{{ range .Pages }}{{ .Base }},{{ end }} older={{ .Older }} newer={{ .Newer }}`,
 		"hoge":     `{{ range .Pages }}#{{ .HogeNum }} {{ .Plain }}{{ end }} older={{ .Older }}`,
 		"archives": `{{ range .Years }}{{ .Year }}:{{ range .Months }}{{ if .Has }}{{ .Key }}{{ end }}{{ end }}{{ end }}`,
 		"search":   ``,
@@ -67,12 +70,13 @@ func TestBuild(t *testing.T) {
 	}
 	for file, wants := range map[string][]string{
 		"index.html":                {"b prev=a", "latest=2"},
-		"of/a/index.html":           {"prev= next=b", `<img src="/img/a.webp">`},
+		"of/a/index.html":           {"prev=z next=b", `<img src="/img/a.webp">`},
 		"of/b/index.html":           {"prev=a next=", "card=First | T01 January 2020;/img/a.webp"},
-		"of/index.html":             {"b,a,"},
+		"of/index.html":             {"b,a,z,"},
 		"about/index.html":          {"<p>hi</p>"},
-		"archives/index.html":       {"2020:202001"},
-		"archive/202001/index.html": {"202001|b,a,"},
+		"archives/index.html":       {"2020:202001", "2019:201911"},
+		"archive/202001/index.html": {"202001|b,a,", "older=/archive/201911/ newer=|"},
+		"archive/201911/index.html": {"older= newer=/archive/202001/"},
 		"hoge/index.html":           {"#2 @two", "older=/hoge/page/2/"},
 		"hoge/page/2/index.html":    {"#1 one"},
 		"index.xml":                 {"<guid>https://example.test/of/b/</guid>", "https://example.test/about/"},
@@ -135,5 +139,23 @@ func TestParseOGP(t *testing.T) {
 	o := parseOGP("https://x.test/a/b", `<meta property="og:title" content="A &amp; B"><meta content='d' name="description"><meta property="og:image" content="/i.png">`)
 	if o != (OGP{Title: "A & B", Description: "d", Image: "https://x.test/i.png"}) {
 		t.Errorf("%+v", o)
+	}
+}
+
+func TestSameDay(t *testing.T) {
+	post := func(base string) *Page {
+		d, _ := time.Parse("20060102", (base + "01")[:8])
+		return &Page{Base: base, Date: d}
+	}
+	posts := []*Page{post("20260301"), post("20250301_2"), post("20250301"), post("20240302"), post("20230301_ramen"), post("200303")}
+	var got []string
+	for _, p := range sameDay(posts[0], posts) {
+		got = append(got, p.Base)
+	}
+	if want := []string{"20250301", "20230301_ramen"}; !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+	if sameDay(post("200303"), posts) != nil {
+		t.Error("a monthly compilation has no same day")
 	}
 }

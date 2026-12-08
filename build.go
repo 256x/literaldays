@@ -49,7 +49,7 @@ type View struct {
 	Prev  *Page // older
 	Next  *Page // newer
 	Pages []*Page
-	Same  []*Page // same month and day in earlier years, newest first
+	Same  []*Page // same month and day in other years, newest first
 	Years []Year
 	Older string
 	Newer string

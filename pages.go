@@ -15,7 +15,7 @@ import (
 // monthly compilations and other pages are not.
 var daily = regexp.MustCompile(`^\d{8}($|_)`)
 
-// sameDay returns one post per earlier year written on p's month and day.
+// sameDay returns one post per other year written on p's month and day.
 // posts is newest first. Of several in a year, the first written wins.
 func sameDay(p *Page, posts []*Page) []*Page {
 	if !daily.MatchString(p.Base) {
@@ -23,7 +23,7 @@ func sameDay(p *Page, posts []*Page) []*Page {
 	}
 	var out []*Page
 	for _, q := range posts {
-		if !daily.MatchString(q.Base) || q.Date.Year() >= p.Date.Year() ||
+		if !daily.MatchString(q.Base) || q.Date.Year() == p.Date.Year() ||
 			q.Date.Month() != p.Date.Month() || q.Date.Day() != p.Date.Day() {
 			continue
 		}

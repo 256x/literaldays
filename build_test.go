@@ -155,6 +155,9 @@ func TestSameDay(t *testing.T) {
 	if want := []string{"20250301", "20230301_ramen"}; !slices.Equal(got, want) {
 		t.Errorf("got %v, want %v", got, want)
 	}
+	if n := len(sameDay(posts[4], posts)); n != 2 {
+		t.Errorf("later years must be listed too, got %d", n)
+	}
 	if sameDay(post("200303"), posts) != nil {
 		t.Error("a monthly compilation has no same day")
 	}

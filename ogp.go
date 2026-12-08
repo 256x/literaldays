@@ -19,21 +19,29 @@ import (
 	"unicode/utf8"
 )
 
+// OGP is what a webcard shows about an external page.
 type OGP struct {
 	Title       string `json:"title,omitempty"`
 	Description string `json:"description,omitempty"`
 	Image       string `json:"image,omitempty"`
 }
 
+// fetchMemo remembers URLs fetched by this process but absent from the cache
+// file, so that each is requested once.
+type fetchMemo struct{ m sync.Map } // URL -> func() OGP
+
+func newFetchMemo() *fetchMemo { return &fetchMemo{} }
+
 type ogpCache struct {
 	dir     string
-	mu      sync.Mutex
+	mu      sync.Mutex // guards entries while fetchAll adds to it
 	entries map[string]OGP
+	memo    *fetchMemo
 	client  *http.Client
 }
 
-func loadOGP(dir string) (*ogpCache, error) {
-	c := &ogpCache{dir: dir, entries: map[string]OGP{}, client: &http.Client{Timeout: 15 * time.Second}}
+func loadOGP(dir string, memo *fetchMemo) (*ogpCache, error) {
+	c := &ogpCache{dir: dir, entries: map[string]OGP{}, memo: memo, client: &http.Client{Timeout: 15 * time.Second}}
 	b, err := os.ReadFile(filepath.Join(dir, "data", "ogp.json"))
 	if os.IsNotExist(err) {
 		return c, nil
@@ -57,23 +65,20 @@ func (c *ogpCache) save() error {
 
 // lookup uses the cache and fetches unknown URLs without storing them on disk.
 func (c *ogpCache) lookup(u string) OGP {
-	c.mu.Lock()
-	o, ok := c.entries[u]
-	c.mu.Unlock()
-	if ok {
+	if o, ok := c.entries[u]; ok {
 		return o
 	}
-	o, err := c.fetch(u)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "warning: webcard %s: %v\n", u, err)
-	}
-	if strings.HasPrefix(o.Image, "http://") {
-		o.Image = "" // mixed content
-	}
-	c.mu.Lock()
-	c.entries[u] = o
-	c.mu.Unlock()
-	return o
+	once, _ := c.memo.m.LoadOrStore(u, sync.OnceValue(func() OGP {
+		o, err := c.fetch(u)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "warning: webcard %s: %v\n", u, err)
+		}
+		if strings.HasPrefix(o.Image, "http://") {
+			o.Image = "" // mixed content
+		}
+		return o
+	}))
+	return once.(func() OGP)()
 }
 
 type statusError struct {
@@ -175,60 +180,76 @@ func (c *ogpCache) localize(img string) (string, error) {
 	if ext == "" {
 		ext = "." + strings.TrimPrefix(strings.Split(ctype, ";")[0], "image/")
 	}
-	name := fmt.Sprintf("%x%s", sha256.Sum256(b), ext)[:16] + ext
+	sum := sha256.Sum256(b)
+	name := fmt.Sprintf("%x", sum[:8]) + ext
 	if err := os.MkdirAll(filepath.Join(c.dir, "static", "ogp"), 0o755); err != nil {
 		return "", err
 	}
 	return "/ogp/" + name, os.WriteFile(filepath.Join(c.dir, "static", "ogp", name), b, 0o644)
 }
 
-// fetchAll adds every uncached external webcard URL to data/ogp.json.
-func fetchAll(dir string) error {
-	pages, err := loadPages(dir)
-	if err != nil {
-		return err
-	}
-	c, err := loadOGP(dir)
-	if err != nil {
-		return err
-	}
+// uncached returns the external webcard URLs that the cache file lacks.
+func (c *ogpCache) uncached(baseURL string, pages []*Page) map[string]bool {
 	todo := map[string]bool{}
 	for _, p := range pages {
 		directives(p.Raw, func(name, args string) string {
 			if name == "card" {
 				u := parseDirective(name, args, p).Get("url")
-				if _, ok := c.entries[u]; !ok && hostOf(u) != "" && !isOwnHost(hostOf(u)) {
+				host := hostOf(u)
+				if _, ok := c.entries[u]; !ok && host != "" && !isOwnHost(baseURL, host) {
 					todo[u] = true
 				}
 			}
 			return ""
 		})
 	}
+	return todo
+}
+
+// store fetches one URL into the cache. Temporary failures are not recorded.
+func (c *ogpCache) store(u string) {
+	o, err := c.fetch(u)
+	if err != nil {
+		fmt.Printf("failed %s: %v\n", u, err)
+	}
+	if transient(err) {
+		return
+	}
+	if strings.HasPrefix(o.Image, "http://") {
+		local, err := c.localize(o.Image)
+		if err != nil {
+			fmt.Printf("failed image %s: %v\n", o.Image, err)
+		}
+		o.Image = local
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.entries[u] = o
+}
+
+// fetchAll adds every uncached external webcard URL to data/ogp.json.
+func fetchAll(dir string) error {
+	conf, err := loadConfig(dir)
+	if err != nil {
+		return err
+	}
+	pages, err := loadPages(dir)
+	if err != nil {
+		return err
+	}
+	c, err := loadOGP(dir, newFetchMemo())
+	if err != nil {
+		return err
+	}
+	todo := c.uncached(conf.BaseURL, pages)
 	var wg sync.WaitGroup
 	sem := make(chan struct{}, 8)
 	for u := range todo {
-		wg.Add(1)
 		sem <- struct{}{}
-		go func(u string) {
-			defer func() { <-sem; wg.Done() }()
-			o, err := c.fetch(u)
-			if err != nil {
-				fmt.Printf("failed %s: %v\n", u, err)
-			}
-			if transient(err) {
-				return
-			}
-			if strings.HasPrefix(o.Image, "http://") {
-				local, err := c.localize(o.Image)
-				if err != nil {
-					fmt.Printf("failed image %s: %v\n", o.Image, err)
-				}
-				o.Image = local
-			}
-			c.mu.Lock()
-			c.entries[u] = o
-			c.mu.Unlock()
-		}(u)
+		wg.Go(func() {
+			defer func() { <-sem }()
+			c.store(u)
+		})
 	}
 	wg.Wait()
 	fmt.Printf("fetched %d, cached %d\n", len(todo), len(c.entries))

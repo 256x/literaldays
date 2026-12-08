@@ -1,13 +1,13 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
 	"html/template"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
-	"sort"
 	"strings"
 	"time"
 
@@ -17,6 +17,24 @@ import (
 
 var jst = time.FixedZone("JST", 9*60*60)
 
+func loadConfig(dir string) (Config, error) {
+	c := Config{RSSLimit: 20, HogePerPage: 12}
+	if _, err := toml.DecodeFile(filepath.Join(dir, "site.toml"), &c); err != nil {
+		return c, err
+	}
+	c.BaseURL = strings.TrimSuffix(c.BaseURL, "/")
+	switch {
+	case hostOf(c.BaseURL) == "":
+		return c, fmt.Errorf("site.toml: base_url must be an absolute URL")
+	case c.HogePerPage < 1:
+		return c, fmt.Errorf("site.toml: hoge_per_page must be at least 1")
+	case c.RSSLimit < 0:
+		return c, fmt.Errorf("site.toml: rss_limit must not be negative")
+	}
+	return c, nil
+}
+
+// Config is site.toml.
 type Config struct {
 	Title       string `toml:"title"`
 	BaseURL     string `toml:"base_url"` // without trailing slash
@@ -24,7 +42,9 @@ type Config struct {
 	HogePerPage int    `toml:"hoge_per_page"`
 }
 
+// Page is one markdown file under content/.
 type Page struct {
+	Path    string // source file, relative to the site directory
 	Section string // "of", "hoge" or "" (top level)
 	Base    string // file name without .md
 	Title   string
@@ -170,8 +190,9 @@ func loadPages(dir string) ([]*Page, error) {
 		}
 		p, publish, err := parsePage(section, strings.TrimSuffix(d.Name(), ".md"), string(b))
 		if err != nil {
-			return fmt.Errorf("%s: %w", rel, err)
+			return fmt.Errorf("content/%s: %w", filepath.ToSlash(rel), err)
 		}
+		p.Path = "content/" + filepath.ToSlash(rel)
 		if publish {
 			pages = append(pages, p)
 		}
@@ -182,31 +203,26 @@ func loadPages(dir string) ([]*Page, error) {
 	return pages, err
 }
 
+// compareTie orders pages that share a date, by title then file name.
+func compareTie(a, b *Page) int {
+	if a.Title != b.Title {
+		return cmp.Compare(strings.ToLower(a.Title), strings.ToLower(b.Title))
+	}
+	return cmp.Compare(a.Base, b.Base)
+}
+
+// sortPages puts the newest page first.
 func sortPages(pages []*Page) {
-	sort.SliceStable(pages, func(i, j int) bool {
-		a, b := pages[i], pages[j]
-		if !a.Date.Equal(b.Date) {
-			return a.Date.After(b.Date)
-		}
-		if a.Title != b.Title {
-			return strings.ToLower(a.Title) < strings.ToLower(b.Title)
-		}
-		return a.Base < b.Base
+	slices.SortStableFunc(pages, func(a, b *Page) int {
+		return cmp.Or(b.Date.Compare(a.Date), compareTie(a, b))
 	})
 }
 
 // listOrder is sortPages with same-day ties reversed, as list pages show them.
 func listOrder(pages []*Page) []*Page {
 	out := slices.Clone(pages)
-	sort.SliceStable(out, func(i, j int) bool {
-		a, b := out[i], out[j]
-		if !a.Date.Equal(b.Date) {
-			return a.Date.After(b.Date)
-		}
-		if a.Title != b.Title {
-			return strings.ToLower(a.Title) > strings.ToLower(b.Title)
-		}
-		return a.Base > b.Base
+	slices.SortStableFunc(out, func(a, b *Page) int {
+		return cmp.Or(b.Date.Compare(a.Date), compareTie(b, a))
 	})
 	return out
 }

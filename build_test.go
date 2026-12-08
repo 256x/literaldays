@@ -1,0 +1,139 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// writeSite creates a site from path -> content.
+func writeSite(t *testing.T, files map[string]string) string {
+	t.Helper()
+	dir := t.TempDir()
+	for name, body := range files {
+		p := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir
+}
+
+func testSite() map[string]string {
+	post := func(date, extra, body string) string {
+		return "+++\ndate = \"" + date + "\"\ntitle = \"T" + date[8:10] + "\"\n" + extra + "\n+++\n\n" + body + "\n"
+	}
+	files := map[string]string{
+		"site.toml":            "title = \"s\"\nbase_url = \"https://example.test\"\nhoge_per_page = 1\nrss_limit = 1\n",
+		"assets/css/style.css": "a { color: red; }",
+		"static/img/a.webp":    "x",
+		"content/of/a.md":      post("2020-01-01", `tags = ["202001"]`, "### First\n\n@img a"),
+		"content/of/b.md":      post("2020-01-02", `tags = ["202001"]`, "@card https://www.example.test/of/a/\n\n[x](/about/)"),
+		"content/hoge/h1.md":   post("2020-01-03", `tags = ["hoge"]`, "one"),
+		"content/hoge/h2.md":   post("2020-01-04", `tags = ["hoge"]`, "@two https://h.test/"),
+		"content/about.md":     "---\ntitle: about\nlayout: about\n---\nhi",
+		"content/archives.md":  "---\ntitle: archives\nlayout: archives\nurl: /archives\n---\n",
+		"templates/base.html":  `{{ .Title }}|{{ template "main" . }}|{{ with .Site.Latest }}latest={{ .HogeNum }}{{ end }}`,
+
+		"templates/shortcodes/img.html":  `<img src="{{ .Get "src" }}">`,
+		"templates/shortcodes/card.html": `{{ with webcard . }}card={{ .Title }};{{ .Image }}{{ end }}`,
+	}
+	for name, body := range map[string]string{
+		"home":     `{{ .Page.Base }} prev={{ with .Prev }}{{ .Base }}{{ end }}`,
+		"single":   `prev={{ with .Prev }}{{ .Base }}{{ end }} next={{ with .Next }}{{ .Base }}{{ end }} {{ .Page.Content }}`,
+		"list":     `{{ range .Pages }}{{ .Base }},{{ end }}`,
+		"hoge":     `{{ range .Pages }}#{{ .HogeNum }} {{ .Plain }}{{ end }} older={{ .Older }}`,
+		"archives": `{{ range .Years }}{{ .Year }}:{{ range .Months }}{{ if .Has }}{{ .Key }}{{ end }}{{ end }}{{ end }}`,
+		"search":   ``,
+		"about":    `{{ .Page.Content }}`,
+	} {
+		files["templates/"+name+".html"] = `{{ define "main" }}` + body + `{{ end }}`
+	}
+	return files
+}
+
+func TestBuild(t *testing.T) {
+	dir := writeSite(t, testSite())
+	out := filepath.Join(dir, "public")
+	// Twice: the second run must be able to replace the first.
+	for range 2 {
+		if err := build(dir, out, true, newFetchMemo()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for file, wants := range map[string][]string{
+		"index.html":                {"b prev=a", "latest=2"},
+		"of/a/index.html":           {"prev= next=b", `<img src="/img/a.webp">`},
+		"of/b/index.html":           {"prev=a next=", "card=First | T01 January 2020;/img/a.webp"},
+		"of/index.html":             {"b,a,"},
+		"about/index.html":          {"<p>hi</p>"},
+		"archives/index.html":       {"2020:202001"},
+		"archive/202001/index.html": {"202001|b,a,"},
+		"hoge/index.html":           {"#2 @two", "older=/hoge/page/2/"},
+		"hoge/page/2/index.html":    {"#1 one"},
+		"index.xml":                 {"<guid>https://example.test/of/b/</guid>", "https://example.test/about/"},
+		"index.json":                {`"slug":"a"`},
+		"sitemap.xml":               {"<loc>https://example.test/of/a/</loc>", "<loc>https://example.test/about/</loc>"},
+		"img/a.webp":                {"x"},
+	} {
+		b, err := os.ReadFile(filepath.Join(out, file))
+		if err != nil {
+			t.Error(err)
+			continue
+		}
+		for _, want := range wants {
+			if !strings.Contains(string(b), want) {
+				t.Errorf("%s: missing %q in %s", file, want, b)
+			}
+		}
+	}
+	if b, _ := os.ReadFile(filepath.Join(out, "index.xml")); strings.Count(string(b), "<item>") != 1 {
+		t.Error("rss_limit not applied")
+	}
+}
+
+func TestBuildErrors(t *testing.T) {
+	for want, change := range map[string][2]string{
+		"unknown directive @nope": {"content/of/c.md", "+++\n+++\n@nope x\n"},
+		"content/of/c.md":         {"content/of/c.md", "+++\ndate = \"soon\"\n+++\n"},
+		"unterminated":            {"content/of/c.md", "+++\ntitle = \"x\"\n"},
+		"hoge_per_page":           {"site.toml", "base_url = \"https://example.test\"\nhoge_per_page = 0\n"},
+		"base_url":                {"site.toml", "title = \"s\"\n"},
+	} {
+		files := testSite()
+		files[change[0]] = change[1]
+		dir := writeSite(t, files)
+		err := build(dir, filepath.Join(dir, "public"), false, newFetchMemo())
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("want error %q, got %v", want, err)
+		}
+	}
+}
+
+func TestBuildKeepsForeignDirectory(t *testing.T) {
+	dir := writeSite(t, testSite())
+	if err := build(dir, filepath.Join(dir, "content"), false, newFetchMemo()); err == nil {
+		t.Fatal("must refuse to delete a directory that is not a build output")
+	}
+	if _, err := os.Stat(filepath.Join(dir, "content", "about.md")); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestAmazon(t *testing.T) {
+	a := amzcard(parseDirective("amazon", "https://a.test https://m.media-amazon.com/images/I/ab12._AC_SX679_.jpg Book | Author | 本 | 通販 | Amazon", nil))
+	if a.Title != "Book" || a.Sub != "Author" || a.Image != "https://m.media-amazon.com/images/I/ab12._SL320_.jpg" {
+		t.Errorf("%+v", a)
+	}
+}
+
+func TestParseOGP(t *testing.T) {
+	o := parseOGP("https://x.test/a/b", `<meta property="og:title" content="A &amp; B"><meta content='d' name="description"><meta property="og:image" content="/i.png">`)
+	if o != (OGP{Title: "A & B", Description: "d", Image: "https://x.test/i.png"}) {
+		t.Errorf("%+v", o)
+	}
+}

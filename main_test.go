@@ -28,22 +28,39 @@ func TestFrontMatterAndOrder(t *testing.T) {
 	}
 }
 
-func TestShortcodes(t *testing.T) {
-	p := &Page{Raw: "### ■ 見出し\n\n{{<daysimage 20200101_1>}}\n\n{{< card url=\"https://x.test/?a=1\"\n  title=\"say \\\"hi\\\"\" >}}\n\n{{</* raw 1 */>}}\n"}
+func TestDirectives(t *testing.T) {
+	p := &Page{Raw: strings.Join([]string{
+		"### 見出し", "",
+		"@img 20200101_1", "",
+		"@card https://x.test/?a=1 say \"hi\"  |  <b>", "",
+		"@card https://x.test/ https://x.test/i.png T", "",
+		"@spotify https://open.spotify.com/track/abc?si=1", "",
+		"@youtube https://youtu.be/xyz", "",
+		"```", "@img literal", "```", "mail@example.com",
+	}, "\r\n")}
+	var got []string
 	out, err := renderMarkdown(p, func(s *Shortcode) (string, error) {
-		return "<i>" + s.Name + "|" + s.Get(0) + s.Get("url") + "|" + s.Get("title") + "</i>", nil
+		got = append(got, strings.Join([]string{s.Name, s.Get("src"), s.Get("url"), s.Get("image"), s.Get("type"), s.Get("id"), s.Get("title")}, ";"))
+		return "<i></i>", nil
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{
-		`<h3 id="見出し">`,
-		"<i>daysimage|20200101_1|</i>",
-		`<i>card|https://x.test/?a=1|say "hi"</i>`,
-		"{{&lt; raw 1 &gt;}}",
-	} {
-		if !strings.Contains(out, want) {
-			t.Errorf("missing %q in %q", want, out)
-		}
+	want := []string{
+		"img;/img/20200101_1.webp;;;;;",
+		"card;;https://x.test/?a=1;;;;say \"hi\"  |  <b>",
+		"card;;https://x.test/;https://x.test/i.png;;;T",
+		"spotify;;;;track;abc;",
+		"youtube;;;;;xyz;",
+	}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("got\n%s", strings.Join(got, "\n"))
+	}
+	if !strings.Contains(out, "@img literal") || !strings.Contains(out, `<h3 id="見出し">`) {
+		t.Error(out)
+	}
+	hoge := &Page{Raw: "@someone hello", Tags: []string{"hoge"}}
+	if out, err := renderMarkdown(hoge, nil); err != nil || !strings.Contains(out, "@someone") {
+		t.Error(out, err)
 	}
 }

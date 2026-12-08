@@ -80,7 +80,7 @@ type Card struct {
 	Image                                  string
 }
 
-var daysimageRe = regexp.MustCompile(`\{\{<\s*daysimage\s+([^\s>]+)\s*>\}\}`)
+var imgRe = regexp.MustCompile(`(?m)^@img[ \t]+([^\s.]+)[ \t\r]*$`)
 var headingRe = regexp.MustCompile(`(?m)^###[ \t]+.+$`)
 
 func (b *builder) webcard(s *Shortcode) Card {
@@ -95,7 +95,7 @@ func (b *builder) webcard(s *Shortcode) Card {
 	if isOwnHost(u.Host) {
 		if p := b.byURL[strings.ToLower(strings.TrimSuffix(u.Path, "/"))+"/"]; p != nil {
 			if c.Image == "" {
-				if m := daysimageRe.FindStringSubmatch(p.Raw); m != nil {
+				if m := imgRe.FindStringSubmatch(p.Raw); m != nil {
 					if _, err := os.Stat(filepath.Join(b.dir, "static", "img", m[1]+".webp")); err == nil {
 						c.Image = "/img/" + m[1] + ".webp"
 					}

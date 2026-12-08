@@ -194,15 +194,15 @@ func fetchAll(dir string) error {
 	}
 	todo := map[string]bool{}
 	for _, p := range pages {
-		for _, m := range scRe.FindAllStringSubmatch(p.Raw, -1) {
-			if m[1] != "webcard" {
-				continue
+		directives(p.Raw, func(name, args string) string {
+			if name == "card" {
+				u := parseDirective(name, args, p).Get("url")
+				if _, ok := c.entries[u]; !ok && hostOf(u) != "" && !isOwnHost(hostOf(u)) {
+					todo[u] = true
+				}
 			}
-			u := parseShortcode(m[1], m[2], p).Get("url")
-			if _, ok := c.entries[u]; !ok && u != "" && hostOf(u) != "" && !isOwnHost(hostOf(u)) {
-				todo[u] = true
-			}
-		}
+			return ""
+		})
 	}
 	var wg sync.WaitGroup
 	sem := make(chan struct{}, 8)

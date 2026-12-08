@@ -10,6 +10,25 @@ go run github.com/256x/literaldays@latest fetch   # cache webcard metadata
 
 Run in the site directory, or pass `-C dir`.
 
+## Directives
+
+A line starting with `@` (outside code blocks, not in hoge posts):
+
+```
+@img 20200101_1                      /img/20200101_1.webp (or name.ext)
+@card URL [image] Title
+@amazon URL [image] Title | Author
+@youtube ID-or-URL
+@spotify type ID                     or a Spotify URL
+@twitter URL
+@tiktok URL
+@mixi2 URL Title
+@video SRC [autoplay] [loop]
+@hoge 12
+```
+
+Each one renders `templates/shortcodes/<name>.html`; an unknown name fails the build.
+
 ## Site layout
 
 ```

@@ -2,13 +2,22 @@
 
 A small static site generator for a diary, built for [fumi.day](https://fumi.day).
 
+Record the version in the site repository, once:
+
 ```
-go run github.com/256x/literaldays@latest build   # writes public/
-go run github.com/256x/literaldays@latest serve   # http://127.0.0.1:1313/
-go run github.com/256x/literaldays@latest fetch   # cache webcard metadata
+go mod init github.com/you/site
+go get -tool github.com/256x/literaldays@latest
 ```
 
-Run in the site directory, or pass `-C dir`.
+Then, in the site directory (or pass `-C dir`):
+
+```
+go tool literaldays build   # writes public/
+go tool literaldays serve   # http://127.0.0.1:1313/
+go tool literaldays fetch   # cache webcard metadata
+```
+
+Run the `go get -tool` line again to upgrade.
 
 ## Directives
 

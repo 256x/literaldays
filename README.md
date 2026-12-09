@@ -77,6 +77,26 @@ TOML (`+++`) works as well. Keys: `title`, `date`, `layout`, `image`,
 published until that day. The first `###` heading of a post is its subtitle,
 which is shown in lists and the feed.
 
+## Make it yours
+
+The starter is plain on purpose. Where to change what:
+
+| to change | edit |
+|---|---|
+| site name, address, posts folder | `site.toml` |
+| favicon | replace `static/favicon.svg` (or add `static/favicon.ico` and change the `<link rel="icon">` in `base.html`) |
+| colors, fonts, spacing | `assets/css/style.css` |
+| header, menu, footer, `<head>` | `templates/base.html` |
+| how one post looks | `templates/single.html` |
+| the home page | `templates/home.html` |
+| lists of posts, a month's posts | `templates/list.html` |
+| the archive table, the search page | `templates/archives.html`, `templates/search.html` |
+| the about page | `content/about.md` |
+| how an `@img`, `@card`, `@youtube`, `@spotify` or `@x` looks | `templates/shortcodes/<name>.html` |
+| images and other files served as they are | `static/` (`static/img/` for `@img`) |
+
+Fonts and scripts from other sites go in the `<head>` of `base.html`.
+
 ## Search
 
 Every build writes `index.json`, the title and text of every post. The starter's

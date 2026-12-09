@@ -202,7 +202,7 @@ func TestInitStarter(t *testing.T) {
 	if err := build(dir, out, true, newFetchMemo()); err != nil {
 		t.Fatal(err)
 	}
-	for _, f := range []string{"index.html", "about/index.html", "posts/index.html", "search/index.html", "index.xml", "sitemap.xml", "img/sample.svg"} {
+	for _, f := range []string{"index.html", "about/index.html", "posts/index.html", "search/index.html", "index.xml", "sitemap.xml", "img/sample.svg", "favicon.svg"} {
 		if _, err := os.Stat(filepath.Join(out, f)); err != nil {
 			t.Errorf("missing %s", f)
 		}

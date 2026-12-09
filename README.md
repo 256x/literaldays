@@ -1,5 +1,7 @@
 # literaldays
 
+English | [日本語](README.ja.md)
+
 A small static site generator for a diary or any dated posts. One Go binary, plain Markdown files,
 ordinary Go templates. A site of 2,700 posts builds in about eight seconds.
 

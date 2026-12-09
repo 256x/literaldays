@@ -237,8 +237,12 @@ func TestInitStarter(t *testing.T) {
 	if !strings.Contains(read(t, filepath.Join(out, "archives/index.html")), `/archive/202601/`) {
 		t.Error("the archive table does not link the month")
 	}
-	if !strings.Contains(read(t, filepath.Join(out, "search/index.html")), "/index.json") {
+	searchPage := read(t, filepath.Join(out, "search/index.html"))
+	if !strings.Contains(searchPage, "/index.json") {
 		t.Error("the search page does not load the index")
+	}
+	if !strings.Contains(searchPage, "isComposing") || !strings.Contains(searchPage, "compositionend") {
+		t.Error("the search page does not wait for IME conversion")
 	}
 	if !strings.Contains(read(t, filepath.Join(out, "index.json")), "is one post, and its file name") {
 		t.Error("the search index lacks the post text")

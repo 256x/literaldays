@@ -26,7 +26,12 @@ fetch('/index.json').then(r => r.json()).then(posts => {
       results.append(d);
     }
   };
-  q.addEventListener('input', run);
+  // Search as you type, but wait until typing pauses, and never in the middle
+  // of an IME conversion (the text is not final until it is confirmed).
+  let timer;
+  const later = () => { clearTimeout(timer); timer = setTimeout(run, 200); };
+  q.addEventListener('input', e => { if (!e.isComposing) later(); });
+  q.addEventListener('compositionend', later);
 });
 </script>
 {{ end }}

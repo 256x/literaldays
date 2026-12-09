@@ -18,9 +18,12 @@ ordinary Go templates. A site of 2,700 posts builds in about eight seconds.
 go install github.com/256x/literaldays@latest
 literaldays init mysite
 cd mysite
-literaldays serve          # http://127.0.0.1:1313/, rebuilds on change
+literaldays serve          # http://localhost:1313/, rebuilds on change
 literaldays build          # writes public/
 ```
+
+Open the preview as `localhost`, not `127.0.0.1`: YouTube refuses to play embedded
+videos on a page whose address is an IP number.
 
 `init` writes a small working site (two posts, month archives, a search page, a few templates, one stylesheet).
 It never overwrites files.

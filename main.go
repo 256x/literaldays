@@ -27,7 +27,7 @@ func main() {
 	fl := flag.NewFlagSet(cmd, flag.ExitOnError)
 	dir := fl.String("C", ".", "site directory")
 	out := fl.String("o", "public", "output directory (relative to the site directory)")
-	addr := fl.String("addr", "127.0.0.1:1313", "listen address for serve")
+	addr := fl.String("addr", "localhost:1313", "listen address for serve")
 	fl.Parse(os.Args[2:])
 
 	outDir := *out

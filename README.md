@@ -5,12 +5,12 @@ ordinary Go templates. A site of 2,700 posts builds in about eight seconds.
 
 - Markdown with TOML or YAML front matter
 - Link cards: `@card URL` shows the title, image and description of any page
-- Embeds for images, YouTube and Spotify, and your own directives
+- Embeds for images, YouTube, Spotify and X, and your own directives
 - Month-by-month archive and full-text search, built in; search needs no server
 - RSS and a sitemap
 - Previous / next links, and "same day in other years" links for a diary
-- No tags and no categories: no plugins, almost no configuration. If you need to
-  find something, search for it.
+- No tags or categories to manage, no plugins, almost no configuration. If you
+  need to find something, search for it.
 
 ## Start
 
@@ -63,9 +63,12 @@ go tool literaldays build
 with output directory `public`. Run the `go get -tool` line again to upgrade.
 `go tool literaldays version` prints which release you are running.
 
-The host needs Go 1.24 or newer (the `tool` line in `go.mod` is from 1.24). On
-Cloudflare Pages set the environment variable `GO_VERSION`, for instance
-`1.27.3`. Other hosts have a similar setting for the Go version.
+The host needs Go. The `tool` line in `go.mod` is from Go 1.24, and
+literaldays itself declares Go 1.27.3 in its `go.mod`, so `go get -tool` raises
+the `go` line of your site to that. An older Go downloads the toolchain it needs
+by itself, but on a host it is simpler to ask for that version: on Cloudflare
+Pages set the environment variable `GO_VERSION` (to `1.27.3`, for instance).
+Other hosts have a similar setting.
 
 ## Site layout
 
@@ -140,8 +143,8 @@ icons.
 
 Every build writes `index.json`, the title and text of every post. The starter's
 `search.html` loads it and filters in the browser, so there is nothing to run
-and nothing to configure. Delete `content/search.md` and `templates/search.html`
-if you do not want it.
+and nothing to configure. If you do not want it, delete `content/search.md`,
+`templates/search.html` and the Search entry of `[[menu]]` in `site.toml`.
 
 ## Directives
 

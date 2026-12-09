@@ -28,6 +28,11 @@ by time (the archive of each month, previous and next, the same day in other
 years) or by words (full-text search, in the browser). If that is not enough,
 the posts are plain text files: `grep` them.
 
+That is why full-text search comes built in, not as an extra. A diary is written
+for yourself, and you are its reader. You remember the words you wrote, not the
+category you would have filed them under. So the one thing it has to do well is
+find those words.
+
 The same idea as [Literal Memo](https://github.com/256x/memo): write first,
 organize never.
 

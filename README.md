@@ -14,14 +14,22 @@ ordinary Go templates. A site of 2,700 posts builds in about eight seconds.
 
 ## Why there are no tags or categories
 
-A diary is a pile of days, in the order they happened. Tags and categories ask
-you to decide, post after post, what each one is about, and to keep that
-vocabulary tidy for years. That chore gets skipped, and the tags rot.
+Because you don't use them.
 
-So a post has almost no metadata: its date, and a title if you want one. You
-find things by time (the archive of each month, previous and next, the same day
-in other years) or by words (full-text search, in the browser). If that is not
-enough, the posts are plain text files: `grep` them.
+You don't browse categories. You don't revisit tag pages. You look at that day,
+or you search.
+
+A diary is a pile of days, in the order they happened. Tagging asks you to
+decide, post after post, what each one is about, and to keep that vocabulary
+tidy for years. That chore gets skipped, and the tags rot.
+
+So a post has a date, and a title if you want one. That is all. You find things
+by time (the archive of each month, previous and next, the same day in other
+years) or by words (full-text search, in the browser). If that is not enough,
+the posts are plain text files: `grep` them.
+
+The same idea as [Literal Memo](https://github.com/256x/memo): write first,
+organize never.
 
 ## Start
 

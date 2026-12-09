@@ -23,8 +23,8 @@ func TestFrontMatterAndOrder(t *testing.T) {
 	if pages[0].Base != "c" || pages[1].HogeNum != 2 || pages[2].HogeNum != 1 {
 		t.Errorf("order/numbering: %+v %+v %+v", *pages[0], *pages[1], *pages[2])
 	}
-	if d := diary(pages, "of"); len(d) != 1 || d[0].Base != "c" {
-		t.Error("hoge must be excluded from the diary")
+	if d := postsIn(pages, "of"); len(d) != 1 || d[0].Base != "c" {
+		t.Error("hoge must be excluded from the posts")
 	}
 }
 

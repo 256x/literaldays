@@ -1,6 +1,6 @@
 # literaldays
 
-A small static site generator for a diary. One Go binary, plain Markdown files,
+A small static site generator for a diary or any dated posts. One Go binary, plain Markdown files,
 ordinary Go templates. A site of 2,700 posts builds in about eight seconds.
 
 - Markdown with TOML or YAML front matter
@@ -47,7 +47,7 @@ Hosts need Go available (set `GO_VERSION` on Cloudflare Pages).
 ## Site layout
 
 ```
-site.toml                title, base_url, diary, rss_limit
+site.toml                title, base_url, posts_dir, rss_limit
 content/posts/*.md       the posts, at /posts/<file name>/
 content/*.md             fixed pages (about, archives, search ...), at /<file name>/
 templates/               base, home, single, list  (required), archives, search
@@ -57,7 +57,7 @@ static/                  copied as is
 data/ogp.json            link card cache
 ```
 
-The posts live in `content/posts/`. To use another name, set `diary = "entries"`
+The posts live in `content/posts/`. To use another name, set `posts_dir = "entries"`
 in `site.toml`; the address follows. The newest post is the home page,
 `/posts/` lists all posts, and `/archive/202601/` lists a month.
 Months come from the post dates; there is nothing to tag.
@@ -165,6 +165,6 @@ is almost nothing to learn.
 
 ## Notes
 
-- Written for a diary written in Japanese; feeds are marked `lang=ja` and dates
+- Written for a diary in Japanese; feeds are marked `lang=ja` and dates
   are read as JST.
 - The generator is MIT licensed.

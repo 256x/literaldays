@@ -1,4 +1,4 @@
-// literaldays is a small static site generator for a diary.
+// literaldays is a small static site generator for a diary or any dated posts.
 package main
 
 import (

@@ -2,4 +2,4 @@
 title: "about"
 ---
 
-A small diary. Edit `content/about.md` to change this page.
+A small site. Edit `content/about.md` to change this page.

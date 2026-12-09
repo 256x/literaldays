@@ -30,7 +30,7 @@ func testSite() map[string]string {
 		return "+++\ndate = \"" + date + "\"\ntitle = \"T" + date[8:10] + "\"\n" + extra + "\n+++\n\n" + body + "\n"
 	}
 	files := map[string]string{
-		"site.toml":            "title = \"s\"\nbase_url = \"https://example.test\"\ndiary = \"of\"\nhoge_per_page = 1\nrss_limit = 1\n",
+		"site.toml":            "title = \"s\"\nbase_url = \"https://example.test\"\nposts_dir = \"of\"\nhoge_per_page = 1\nrss_limit = 1\n",
 		"assets/css/style.css": "a { color: red; }",
 		"static/img/a.webp":    "x",
 		"content/of/a.md":      post("2020-01-01", `tags = ["202001"]`, "### First\n\n@img a"),
@@ -270,7 +270,7 @@ func TestMinimalSite(t *testing.T) {
 	}
 }
 
-func TestDiaryName(t *testing.T) {
+func TestPostsDir(t *testing.T) {
 	dir := t.TempDir()
 	write := func(body string) {
 		if err := os.WriteFile(filepath.Join(dir, "site.toml"), []byte(body), 0o644); err != nil {
@@ -278,13 +278,13 @@ func TestDiaryName(t *testing.T) {
 		}
 	}
 	write("base_url = \"https://example.test\"\n")
-	if c, err := loadConfig(dir); err != nil || c.Diary != "posts" {
-		t.Errorf("default diary = %q, %v", c.Diary, err)
+	if c, err := loadConfig(dir); err != nil || c.PostsDir != "posts" {
+		t.Errorf("default posts_dir = %q, %v", c.PostsDir, err)
 	}
 	for _, bad := range []string{"", "a/b", "hoge", "archive", ".."} {
-		write("base_url = \"https://example.test\"\ndiary = \"" + bad + "\"\n")
+		write("base_url = \"https://example.test\"\nposts_dir = \"" + bad + "\"\n")
 		if _, err := loadConfig(dir); err == nil {
-			t.Errorf("diary %q should be rejected", bad)
+			t.Errorf("posts_dir %q should be rejected", bad)
 		}
 	}
 }

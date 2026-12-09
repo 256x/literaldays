@@ -38,16 +38,16 @@ func sameDay(p *Page, posts []*Page) []*Page {
 	return out
 }
 
-// singles writes one page per diary post, linked to its neighbours.
+// singles writes one page per post, linked to its neighbours.
 func (b *builder) singles() error {
-	posts := b.diary()
+	posts := b.posts()
 	index := map[*Page]int{}
 	for i, p := range posts {
 		index[p] = i
 	}
 	var of []*Page
 	for _, p := range b.pages {
-		if p.Section != b.site.Diary {
+		if p.Section != b.site.PostsDir {
 			continue
 		}
 		of = append(of, p)
@@ -65,12 +65,12 @@ func (b *builder) singles() error {
 			return err
 		}
 	}
-	return b.html("/"+b.site.Diary+"/", "list", View{Title: capitalize(b.site.Diary), Pages: listOrder(of)})
+	return b.html("/"+b.site.PostsDir+"/", "list", View{Title: capitalize(b.site.PostsDir), Pages: listOrder(of)})
 }
 
-// home shows the latest diary post.
+// home shows the latest post.
 func (b *builder) home() error {
-	posts := b.diary()
+	posts := b.posts()
 	v := View{}
 	if len(posts) > 0 {
 		v.Page = posts[0]
@@ -115,8 +115,8 @@ func (b *builder) archives() error {
 			months[p.Date.Format("200601")] = true
 		}
 	}
-	// Every diary post belongs to the archive of its month, tagged or not.
-	for _, p := range b.diary() {
+	// Every post belongs to the archive of its month, tagged or not.
+	for _, p := range b.posts() {
 		if p.Date.IsZero() {
 			continue
 		}
@@ -218,5 +218,5 @@ func capitalize(s string) string {
 	return string(unicode.ToUpper(first)) + s[size:]
 }
 
-// diary returns the diary posts without hoge, newest first.
-func (b *builder) diary() []*Page { return diary(b.pages, b.site.Diary) }
+// posts returns the posts without hoge, newest first.
+func (b *builder) posts() []*Page { return postsIn(b.pages, b.site.PostsDir) }

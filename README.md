@@ -34,6 +34,7 @@ A line starting with `@` (outside code blocks, not in hoge posts):
 @mixi2 URL Title
 @video SRC [autoplay] [loop]
 @hoge 12
+@message [placeholder text]
 ```
 
 Each one renders `templates/shortcodes/<name>.html`; an unknown name fails the build.

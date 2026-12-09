@@ -58,6 +58,8 @@ func parseDirective(name, args string, page *Page) *Shortcode {
 		return s
 	}
 	switch name {
+	case "message": // [text]
+		sc.named["text"] = rest(0)
 	case "card", "amazon": // URL [image] title
 		sc.named["url"] = at(0)
 		if isLink(at(1)) {

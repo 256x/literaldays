@@ -162,3 +162,11 @@ func TestSameDay(t *testing.T) {
 		t.Error("a monthly compilation has no same day")
 	}
 }
+
+func TestMessageText(t *testing.T) {
+	for args, want := range map[string]string{"": "", "なんか 買った？": "なんか 買った？"} {
+		if got := parseDirective("message", args, nil).Get("text"); got != want {
+			t.Errorf("%q: got %q", args, got)
+		}
+	}
+}

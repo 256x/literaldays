@@ -9,7 +9,7 @@ import (
 )
 
 const usage = `usage: literaldays <init|build|serve|fetch> [-C dir] [-o out] [-addr host:port]
-  init   create a new site in the directory given by -C
+  init   create a new site in the given directory: init [dir]
   build  generate the site
   serve  preview locally, rebuilding on change
   fetch  fill data/ogp.json for webcard URLs that are not cached yet`
@@ -34,7 +34,12 @@ func main() {
 	var err error
 	switch cmd {
 	case "init":
-		err = initSite(*dir)
+		// The directory may be given as an argument: literaldays init mysite
+		target := *dir
+		if fl.NArg() > 0 {
+			target = fl.Arg(0)
+		}
+		err = initSite(target)
 	case "build":
 		err = build(*dir, outDir, true, newFetchMemo())
 	case "serve":

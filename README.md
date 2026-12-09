@@ -12,6 +12,17 @@ ordinary Go templates. A site of 2,700 posts builds in about eight seconds.
 - No tags or categories to manage, no plugins, almost no configuration. If you
   need to find something, search for it.
 
+## Why there are no tags or categories
+
+A diary is a pile of days, in the order they happened. Tags and categories ask
+you to decide, post after post, what each one is about, and to keep that
+vocabulary tidy for years. That chore gets skipped, and the tags rot.
+
+So a post has almost no metadata: its date, and a title if you want one. You
+find things by time (the archive of each month, previous and next, the same day
+in other years) or by words (full-text search, in the browser). If that is not
+enough, the posts are plain text files: `grep` them.
+
 ## Start
 
 ```
@@ -99,8 +110,16 @@ date: 2026-01-01
 
 TOML (`+++`) works as well. Keys: `title`, `date`, `layout`, `image`,
 `url` (override the address), `draft`. A post dated in the future is not
-published until that day. The first `###` heading of a post is its subtitle,
-which is shown in lists and the feed.
+published until that day.
+
+### The subtitle
+
+There is no field for it. The first `###` heading in the body of a post is its
+subtitle: write the heading as part of the post, and the lists show it beside
+the title, the feed gives it as `20261209 | A day at the sea`, and the search
+index carries it. That is how a diary whose titles are dates still says what
+each day was about. A post without a
+`###` heading simply has no subtitle.
 
 ## Make it yours
 

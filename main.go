@@ -1,4 +1,4 @@
-// literaldays is the static site generator behind fumi.day.
+// literaldays is a small static site generator for a diary.
 package main
 
 import (
@@ -8,7 +8,8 @@ import (
 	"path/filepath"
 )
 
-const usage = `usage: literaldays <build|serve|fetch> [-C dir] [-o out] [-addr host:port]
+const usage = `usage: literaldays <init|build|serve|fetch> [-C dir] [-o out] [-addr host:port]
+  init   create a new site in the directory given by -C
   build  generate the site
   serve  preview locally, rebuilding on change
   fetch  fill data/ogp.json for webcard URLs that are not cached yet`
@@ -32,6 +33,8 @@ func main() {
 
 	var err error
 	switch cmd {
+	case "init":
+		err = initSite(*dir)
 	case "build":
 		err = build(*dir, outDir, true, newFetchMemo())
 	case "serve":

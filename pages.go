@@ -142,7 +142,7 @@ func (b *builder) archives() error {
 	}
 
 	for _, p := range b.pages {
-		if p.Section == "" && p.Layout == "archives" {
+		if p.Section == "" && p.Layout == "archives" && b.layouts["archives"] != nil {
 			return b.html(p.URL, "archives", View{Title: p.Title, Page: p, Years: yearTable(months)})
 		}
 	}
@@ -170,7 +170,15 @@ func yearTable(months map[string]bool) []Year {
 	return table
 }
 
+// hasHoge reports whether the site has hoge posts and a template to list them.
+func (b *builder) hasHoge() bool {
+	return len(b.hoges) > 0 && b.layouts["hoge"] != nil
+}
+
 func (b *builder) hogePages() error {
+	if !b.hasHoge() {
+		return nil
+	}
 	newest := slices.Clone(b.hoges)
 	slices.Reverse(newest)
 	per := b.site.HogePerPage

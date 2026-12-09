@@ -170,3 +170,90 @@ func TestMessageText(t *testing.T) {
 		}
 	}
 }
+
+func read(t *testing.T, path string) string {
+	t.Helper()
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+// The starter site must build as it is, offline, and use all four directives.
+func TestInitStarter(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "site")
+	if err := initSite(dir); err != nil {
+		t.Fatal(err)
+	}
+	// init never overwrites.
+	if err := initSite(dir); err == nil {
+		t.Fatal("init over an existing site should fail")
+	}
+	// Seed the webcard cache so that the test does not touch the network.
+	if err := os.MkdirAll(filepath.Join(dir, "data"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	cache := `{"https://go.dev/": {"title": "CardTitle", "description": "CardDesc"}}`
+	if err := os.WriteFile(filepath.Join(dir, "data", "ogp.json"), []byte(cache), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out := filepath.Join(dir, "public")
+	if err := build(dir, out, true, newFetchMemo()); err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range []string{"index.html", "about/index.html", "of/index.html", "index.xml", "sitemap.xml", "img/sample.svg"} {
+		if _, err := os.Stat(filepath.Join(out, f)); err != nil {
+			t.Errorf("missing %s", f)
+		}
+	}
+	first := read(t, filepath.Join(out, "of/20260101/index.html"))
+	second := read(t, filepath.Join(out, "of/20260102/index.html"))
+	for _, want := range []string{`src="/img/sample.svg"`, "CardTitle", "CardDesc"} {
+		if !strings.Contains(first, want) {
+			t.Errorf("20260101 lacks %q", want)
+		}
+	}
+	for _, want := range []string{"youtube-nocookie.com/embed/dQw4w9WgXcQ", "open.spotify.com/embed/track/"} {
+		if !strings.Contains(second, want) {
+			t.Errorf("20260102 lacks %q", want)
+		}
+	}
+	if strings.Contains(first+second, "LDSC") {
+		t.Error("a directive was left unexpanded")
+	}
+	if strings.Contains(read(t, filepath.Join(out, "sitemap.xml")), "/hoge/") {
+		t.Error("sitemap lists /hoge/ although the site has no hoge posts")
+	}
+	if _, err := os.Stat(filepath.Join(out, "hoge")); err == nil {
+		t.Error("hoge pages were written for a site without hoge posts")
+	}
+}
+
+// Only home, single and list are required; a site with no posts still builds.
+func TestMinimalSite(t *testing.T) {
+	files := map[string]string{
+		"site.toml":            "title = \"s\"\nbase_url = \"https://example.test\"\n",
+		"assets/css/style.css": "a { color: red; }",
+		"static/.keep":         "",
+		"content/.keep":        "",
+		"templates/base.html":  `{{ template "main" . }}`,
+	}
+	for _, n := range []string{"home", "single", "list"} {
+		files["templates/"+n+".html"] = `{{ define "main" }}` + n + `{{ end }}`
+	}
+	dir := writeSite(t, files)
+	out := filepath.Join(dir, "public")
+	if err := build(dir, out, true, newFetchMemo()); err != nil {
+		t.Fatal(err)
+	}
+	if got := read(t, filepath.Join(out, "index.html")); got != "home" {
+		t.Errorf("home = %q", got)
+	}
+	if err := os.Remove(filepath.Join(dir, "templates", "list.html")); err != nil {
+		t.Fatal(err)
+	}
+	if err := build(dir, out, true, newFetchMemo()); err == nil {
+		t.Error("a missing required template should fail the build")
+	}
+}

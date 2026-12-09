@@ -1,0 +1,10 @@
+{{ with webcard . }}
+<a href="{{ .URL }}" class="webcard" target="_blank" rel="noopener noreferrer">
+  {{ with .Image }}<div class="webcard-thumb"><img {{ srcattr . }} alt="" loading="lazy" decoding="async"></div>{{ end }}
+  <div class="webcard-content">
+    <div class="webcard-title">{{ .Title }}</div>
+    {{ with .Description }}<div class="webcard-desc">{{ . }}</div>{{ end }}
+    <div class="webcard-url">{{ .ShowURL }}</div>
+  </div>
+</a>
+{{ end }}

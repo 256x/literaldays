@@ -1,56 +1,159 @@
 # literaldays
 
-A small static site generator for a diary, built for [fumi.day](https://fumi.day).
+A small static site generator for a diary. One Go binary, plain Markdown files,
+ordinary Go templates. A site of 2,700 posts builds in about eight seconds.
 
-Record the version in the site repository, once:
+- Markdown with TOML or YAML front matter
+- Link cards: `@card URL` shows the title, image and description of any page
+- Embeds for images, YouTube and Spotify, and your own directives
+- RSS, sitemap, a JSON search index, per-tag and per-month archives
+- Previous / next links, and "same day in other years" links for a diary
+- No plugins and almost no configuration
+
+## Start
+
+```
+go install github.com/256x/literaldays@latest
+literaldays init mysite
+cd mysite
+literaldays serve          # http://127.0.0.1:1313/, rebuilds on change
+literaldays build          # writes public/
+```
+
+`init` writes a small working site (two posts, four templates, one stylesheet).
+It never overwrites files.
+
+### Pin the version in your site repository
+
+So that a host such as Cloudflare Pages builds with exactly the version you
+tested, record it in the site repository, once:
 
 ```
 go mod init github.com/you/site
 go get -tool github.com/256x/literaldays@latest
 ```
 
-Then, in the site directory (or pass `-C dir`):
+Then the build command is always the same:
 
 ```
-go tool literaldays build   # writes public/
-go tool literaldays serve   # http://127.0.0.1:1313/
-go tool literaldays fetch   # cache webcard metadata
+go tool literaldays build
 ```
 
-Run the `go get -tool` line again to upgrade.
-
-## Directives
-
-A line starting with `@` (outside code blocks, not in hoge posts):
-
-```
-@img 20200101_1                      /img/20200101_1.webp (or name.ext)
-@card URL [image] Title
-@amazon URL [image] Title | Author
-@youtube ID-or-URL
-@spotify type ID                     or a Spotify URL
-@twitter URL
-@tiktok URL
-@mixi2 URL Title
-@video SRC [autoplay] [loop]
-@hoge 12
-@message [placeholder text]
-```
-
-Each one renders `templates/shortcodes/<name>.html`; an unknown name fails the build.
+with output directory `public`. Run the `go get -tool` line again to upgrade.
+Hosts need Go available (set `GO_VERSION` on Cloudflare Pages).
 
 ## Site layout
 
 ```
-site.toml            title, base_url, rss_limit, hoge_per_page
-content/of/*.md      diary posts (TOML or YAML front matter)
-content/hoge/*.md    short posts, tagged "hoge"
-content/*.md         fixed pages
-templates/*.html     base, home, single, list, hoge, archives, search, about
-templates/shortcodes/*.html
-assets/css/style.css minified and fingerprinted
-static/              copied as is
-data/ogp.json        webcard cache
+site.toml                title, base_url, rss_limit
+content/of/*.md          diary posts, at /of/<file name>/
+content/*.md             fixed pages (about ...), at /<file name>/
+templates/               base, home, single, list  (required)
+templates/shortcodes/    one file per @directive
+assets/css/style.css     minified and fingerprinted
+static/                  copied as is
+data/ogp.json            link card cache
 ```
 
-This is tailored to one site rather than a general purpose tool.
+Posts must live in `content/of/`; that name is fixed. The newest post is the
+home page, `/of/` lists all posts, and `/archive/<tag>/` lists a tag.
+
+### Front matter
+
+```
+---
+title: "20260101"
+date: 2026-01-01
+tags: ["202601"]
+---
+```
+
+TOML (`+++`) works as well. Keys: `title`, `date`, `tags`, `layout`, `image`,
+`url` (override the address), `draft`. A post dated in the future is not
+published until that day. The first `###` heading of a post is its subtitle,
+which is shown in lists and the feed.
+
+## Directives
+
+A line that starts with `@`, outside code blocks, is replaced by the output of
+`templates/shortcodes/<name>.html`.
+
+```
+@img photo.jpg                       /img/photo.jpg, from static/img/
+@card https://example.com/           link card
+@youtube dQw4w9WgXcQ                 an ID or a URL
+@spotify https://open.spotify.com/track/...
+```
+
+An unknown name stops the build and names the file.
+
+### Link cards
+
+`@card URL` is built from the page's own OGP tags. Write `@card URL Title` to
+override the title, or `@card URL IMAGE-URL Title` to set the image too.
+
+Pages are fetched while building when they are not cached. To avoid network
+access on every build, cache them once:
+
+```
+literaldays fetch        # adds new URLs to data/ogp.json
+```
+
+Commit `data/ogp.json`. Cached cards are used as they are, with no network.
+To keep a URL from ever being fetched, put `"https://…": {}` in the file.
+Links to your own site (`base_url`) are read from the local posts.
+
+### Your own directives
+
+Create `templates/shortcodes/hello.html`:
+
+```
+<p>Hello, {{ .Get 0 }}!</p>
+```
+
+and write `@hello world` in a post. `.Get 0`, `.Get 1` … are the
+space-separated words after the name; `.Page` is the post being rendered.
+
+## Templates
+
+Templates are Go [`html/template`](https://pkg.go.dev/html/template), the same
+engine Hugo uses. A page template defines `main`, and `base.html` wraps it:
+
+```
+{{ define "main" }} … {{ end }}
+```
+
+**Layouts**: `home`, `single`, `list` are required. A fixed page can choose
+another with `layout:` in its front matter; `archives` (a year-by-month table
+in `.Years`) and `search` are used only if the site has them.
+
+**Data** (`.`):
+
+| | |
+|---|---|
+| `.Site` | `Title`, `BaseURL`, `RSSLimit`, `Year`, `CSS`, `Integrity` (use the last two in `<link rel="stylesheet">`) |
+| `.Title` | page `<title>`, empty on the home page |
+| `.Page` | the post: `Title`, `Date`, `Tags`, `Base` (file name), `URL`, `Content`, `Plain`, `Subtitle`, `Image` |
+| `.Prev`, `.Next` | older / newer post |
+| `.Pages` | posts on a list page, newest first |
+| `.Same` | posts of the same month and day in other years |
+| `.Older`, `.Newer` | previous / next month on a month archive |
+
+**Functions**: `abs` (root-relative URL to absolute), `truncate N s`, `base`,
+`dir`, `linkify`, `num`, `srcattr` (an `src` attribute that keeps non-ASCII
+URLs readable), and `webcard` for link cards.
+
+The starter templates are the shortest working example.
+
+## Differences from Hugo
+
+Same template syntax, nothing else shared. There are no taxonomies to
+configure, no `partial`, no `.Site.Pages`, no themes and no shortcode
+`{{< >}}` syntax. Directives are one line starting with `@`. In exchange there
+is almost nothing to learn.
+
+## Notes
+
+- Written for a diary written in Japanese; feeds are marked `lang=ja` and dates
+  are read as JST.
+- The generator is MIT licensed.

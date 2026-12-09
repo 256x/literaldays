@@ -1,0 +1,10 @@
+{{ define "main" }}
+<article>
+  {{ if not .Page.Date.IsZero }}<time>{{ .Page.Date.Format "2006-01-02" }}</time>{{ end }}
+  <div class="content">{{ .Page.Content }}</div>
+</article>
+<nav class="pager">
+  {{ with .Prev }}<a href="{{ .URL }}">&laquo; {{ .Title }}</a>{{ else }}<span></span>{{ end }}
+  {{ with .Next }}<a href="{{ .URL }}">{{ .Title }} &raquo;</a>{{ else }}<span></span>{{ end }}
+</nav>
+{{ end }}

@@ -96,7 +96,10 @@ func (b *builder) sitemap() error {
 	base := b.site.BaseURL
 	var sm strings.Builder
 	sm.WriteString(`<?xml version="1.0" encoding="utf-8"?>` + "\n" + `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">` + "\n")
-	fmt.Fprintf(&sm, "<url><loc>%s/</loc></url>\n<url><loc>%s/hoge/</loc></url>\n", base, base)
+	fmt.Fprintf(&sm, "<url><loc>%s/</loc></url>\n", base)
+	if b.hasHoge() {
+		fmt.Fprintf(&sm, "<url><loc>%s/hoge/</loc></url>\n", base)
+	}
 	// Top level pages first, then posts, each newest first.
 	urls := slices.Concat(b.section(""), b.section("of"))
 	for _, p := range urls {

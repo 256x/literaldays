@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"html"
 	"html/template"
@@ -90,15 +91,25 @@ func (b *builder) funcs() template.FuncMap {
 	}
 }
 
+// requiredLayouts must exist in templates/. The other layouts are used only
+// when the site provides them.
+var requiredLayouts = []string{"home", "single", "list"}
+
 func (b *builder) loadTemplates() error {
 	root := filepath.Join(b.dir, "templates")
 	var err error
-	b.shortcodes, err = template.New("").Funcs(b.funcs()).ParseGlob(filepath.Join(root, "shortcodes", "*.html"))
-	if err != nil {
-		return err
+	b.shortcodes = template.New("").Funcs(b.funcs())
+	// A site without directives needs no shortcodes.
+	if found, _ := filepath.Glob(filepath.Join(root, "shortcodes", "*.html")); len(found) > 0 {
+		if b.shortcodes, err = b.shortcodes.ParseFiles(found...); err != nil {
+			return err
+		}
 	}
 	b.layouts = map[string]*template.Template{}
 	for _, n := range []string{"home", "single", "list", "hoge", "archives", "search", "about"} {
+		if _, err := os.Stat(filepath.Join(root, n+".html")); errors.Is(err, fs.ErrNotExist) && !slices.Contains(requiredLayouts, n) {
+			continue
+		}
 		t, err := template.New("base.html").Funcs(b.funcs()).ParseFiles(filepath.Join(root, "base.html"), filepath.Join(root, n+".html"))
 		if err != nil {
 			return err

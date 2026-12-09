@@ -1,0 +1,5 @@
+title = "My Diary"
+# The address the site is published at, without a trailing slash.
+base_url = "https://example.com"
+# Posts in index.xml.
+rss_limit = 20

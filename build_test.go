@@ -241,6 +241,12 @@ func TestInitStarter(t *testing.T) {
 	if !strings.Contains(second, "@youtube https://www.youtube.com/watch?v=PT2_F-1esPk") {
 		t.Error("the written form of @youtube is missing from the sample")
 	}
+	third := read(t, filepath.Join(out, "posts/20260103/index.html"))
+	for _, want := range []string{"<del>", "<table>", "<blockquote>", `type="checkbox"`, `class="highlight"`, `<a href="https://go.dev/">`} {
+		if !strings.Contains(third, want) {
+			t.Errorf("the Markdown sample lacks %q", want)
+		}
+	}
 	if strings.Contains(first+second, "LDSC") {
 		t.Error("a directive was left unexpanded")
 	}

@@ -25,7 +25,7 @@ literaldays build          # writes public/
 Open the preview as `localhost`, not `127.0.0.1`: YouTube refuses to play embedded
 videos on a page whose address is an IP number.
 
-`init` writes a small working site (two posts, month archives, a search page, a few templates, one stylesheet).
+`init` writes a small working site (three sample posts, month archives, a search page, a few templates, one stylesheet).
 It never overwrites files.
 
 ## Publish

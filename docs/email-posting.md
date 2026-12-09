@@ -9,7 +9,7 @@ mail  ->  Email Routing  ->  Email Worker  ->  GitHub API (new file)  ->  site r
 ```
 
 It suits short posts typed on a phone. The example writes to `content/hoge/`
-(see "Short posts" in the README), but `DIR` and `TAGS` below can point it at
+(see "Short posts" in the [users guide](USERS_GUIDE.md)), but `DIR` and `TAGS` below can point it at
 `content/posts/` instead.
 
 ## Set up

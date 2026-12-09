@@ -5,4 +5,10 @@
   <li><time>{{ .Date.Format "2006-01-02" }}</time> <a href="{{ .URL }}">{{ .Title }}</a></li>
   {{ end }}
 </ul>
+{{ if or .Older .Newer }}
+<nav class="pager">
+  {{ with .Older }}<a href="{{ . }}">&laquo; {{ base . }}</a>{{ else }}<span></span>{{ end }}
+  {{ with .Newer }}<a href="{{ . }}">{{ base . }} &raquo;</a>{{ else }}<span></span>{{ end }}
+</nav>
+{{ end }}
 {{ end }}

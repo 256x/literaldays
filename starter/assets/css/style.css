@@ -33,3 +33,9 @@ footer { padding: 1.5rem 0; border-top: 1px solid var(--line); color: var(--meta
 .count { color: var(--meta); font-size: 0.9rem; min-height: 1.5rem; }
 .hit { margin: 1.2rem 0; }
 .hit p { margin: 0.2rem 0 0; color: var(--meta); font-size: 0.9rem; line-height: 1.6; }
+
+/* archive */
+.months { border-collapse: collapse; }
+.months th { padding: 0.3rem 1.2rem 0.3rem 0; text-align: left; font-weight: 400; color: var(--meta); }
+.months a, .months span { display: inline-block; min-width: 1.8rem; text-align: center; }
+.months span { color: #ccc; }

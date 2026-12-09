@@ -99,7 +99,8 @@ func (b *builder) fixed() error {
 	return nil
 }
 
-// archives writes a list per tag and the year/month table. It replaces the
+// archives writes a list per month (and per tag, if posts have tags) and the
+// year/month table. It replaces the
 // plain page that fixed wrote for the table.
 func (b *builder) archives() error {
 	terms := map[string][]*Page{}
@@ -113,6 +114,16 @@ func (b *builder) archives() error {
 		}
 		if !p.Date.IsZero() {
 			months[p.Date.Format("200601")] = true
+		}
+	}
+	// Every diary post belongs to the archive of its month, tagged or not.
+	for _, p := range diary(b.pages) {
+		if p.Date.IsZero() {
+			continue
+		}
+		slug := p.Date.Format("200601")
+		if !slices.Contains(terms[slug], p) {
+			terms[slug] = append(terms[slug], p)
 		}
 	}
 	// Month tags, oldest first, so that each can link to its neighbours.

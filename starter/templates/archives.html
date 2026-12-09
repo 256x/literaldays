@@ -1,0 +1,13 @@
+{{ define "main" }}
+<h1>{{ .Title }}</h1>
+<table class="months">
+  {{ range .Years }}
+  <tr>
+    <th>{{ .Year }}</th>
+    <td>
+      {{ range .Months }}{{ if .Has }}<a href="/archive/{{ .Key }}/">{{ .Num }}</a>{{ else }}<span>{{ .Num }}</span>{{ end }} {{ end }}
+    </td>
+  </tr>
+  {{ end }}
+</table>
+{{ end }}

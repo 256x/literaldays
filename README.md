@@ -6,10 +6,10 @@ ordinary Go templates. A site of 2,700 posts builds in about eight seconds.
 - Markdown with TOML or YAML front matter
 - Link cards: `@card URL` shows the title, image and description of any page
 - Embeds for images, YouTube and Spotify, and your own directives
-- Full-text search, built in: a search page that needs no server
+- Month-by-month archive and full-text search, built in; search needs no server
 - RSS and a sitemap
 - Previous / next links, and "same day in other years" links for a diary
-- No tags, no categories, no plugins, almost no configuration. If you need to
+- No tags and no categories: no plugins, almost no configuration. If you need to
   find something, search for it.
 
 ## Start
@@ -22,7 +22,7 @@ literaldays serve          # http://127.0.0.1:1313/, rebuilds on change
 literaldays build          # writes public/
 ```
 
-`init` writes a small working site (two posts, a search page, a few templates, one stylesheet).
+`init` writes a small working site (two posts, month archives, a search page, a few templates, one stylesheet).
 It never overwrites files.
 
 ### Pin the version in your site repository
@@ -49,8 +49,8 @@ Hosts need Go available (set `GO_VERSION` on Cloudflare Pages).
 ```
 site.toml                title, base_url, rss_limit
 content/of/*.md          diary posts, at /of/<file name>/
-content/*.md             fixed pages (about, search ...), at /<file name>/
-templates/               base, home, single, list  (required), search
+content/*.md             fixed pages (about, archives, search ...), at /<file name>/
+templates/               base, home, single, list  (required), archives, search
 templates/shortcodes/    one file per @directive
 assets/css/style.css     minified and fingerprinted
 static/                  copied as is
@@ -58,7 +58,8 @@ data/ogp.json            link card cache
 ```
 
 Posts must live in `content/of/`; that name is fixed. The newest post is the
-home page and `/of/` lists all posts.
+home page, `/of/` lists all posts, and `/archive/202601/` lists a month.
+Months come from the post dates; there is nothing to tag.
 
 ### Front matter
 
@@ -132,7 +133,8 @@ engine Hugo uses. A page template defines `main`, and `base.html` wraps it:
 ```
 
 **Layouts**: `home`, `single`, `list` are required. A fixed page can choose
-another with `layout:` in its front matter, as `content/search.md` does.
+another with `layout:` in its front matter, as `content/search.md` and
+`content/archives.md` do. `archives` receives `.Years`, a year-by-month table.
 
 **Data** (`.`):
 
@@ -143,7 +145,9 @@ another with `layout:` in its front matter, as `content/search.md` does.
 | `.Page` | the post: `Title`, `Date`, `Base` (file name), `URL`, `Content`, `Plain`, `Subtitle`, `Image` |
 | `.Prev`, `.Next` | older / newer post |
 | `.Pages` | posts on a list page, newest first |
+| `.Years` | on `archives`: each year with its 12 months (`Num`, `Key`, `Has`) |
 | `.Same` | posts of the same month and day in other years |
+| `.Older`, `.Newer` | on a month list: the previous / next month's address |
 
 **Functions**: `abs` (root-relative URL to absolute), `truncate N s`, `base`,
 `dir`, `linkify`, `num`, `srcattr` (an `src` attribute that keeps non-ASCII

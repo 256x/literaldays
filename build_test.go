@@ -219,6 +219,12 @@ func TestInitStarter(t *testing.T) {
 			t.Errorf("20260102 lacks %q", want)
 		}
 	}
+	if !strings.Contains(read(t, filepath.Join(out, "archive/202601/index.html")), "20260102") {
+		t.Error("the month archive does not list its posts")
+	}
+	if !strings.Contains(read(t, filepath.Join(out, "archives/index.html")), `/archive/202601/`) {
+		t.Error("the archive table does not link the month")
+	}
 	if !strings.Contains(read(t, filepath.Join(out, "search/index.html")), "/index.json") {
 		t.Error("the search page does not load the index")
 	}

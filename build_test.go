@@ -210,7 +210,7 @@ func TestInitStarter(t *testing.T) {
 	first := read(t, filepath.Join(out, "posts/20260101/index.html"))
 	second := read(t, filepath.Join(out, "posts/20260102/index.html"))
 	third := read(t, filepath.Join(out, "posts/20260103/index.html"))
-	for _, want := range []string{"<del>", "<table>", "<blockquote>", `type="checkbox"`, `class="highlight"`, `<a href="https://go.dev/">`} {
+	for _, want := range []string{"<del>", "<table>", "<blockquote>", `type="checkbox"`, `class="highlight"`, `<a href="https://go.dev/">`, `<img src="https://i.ytimg.com/vi/PT2_F-1esPk/hqdefault.jpg"`} {
 		if !strings.Contains(first, want) {
 			t.Errorf("the Markdown sample lacks %q", want)
 		}

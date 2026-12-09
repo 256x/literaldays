@@ -237,6 +237,10 @@ func TestInitStarter(t *testing.T) {
 	if !strings.Contains(read(t, filepath.Join(out, "index.json")), "is one post, and its file name") {
 		t.Error("the search index lacks the post text")
 	}
+	// The directive lines shown inside code blocks stay as written.
+	if !strings.Contains(second, "@youtube https://www.youtube.com/watch?v=PT2_F-1esPk") {
+		t.Error("the written form of @youtube is missing from the sample")
+	}
 	if strings.Contains(first+second, "LDSC") {
 		t.Error("a directive was left unexpanded")
 	}

@@ -90,8 +90,8 @@ A line that starts with `@`, outside code blocks, is replaced by the output of
 ```
 @img photo.jpg                       /img/photo.jpg, from static/img/
 @card https://example.com/           link card
-@youtube dQw4w9WgXcQ                 an ID or a URL
-@spotify https://open.spotify.com/track/...
+@youtube TvnYmWpD_T8                 an ID or a URL
+@spotify https://open.spotify.com/track/54X78diSLoUDI3joC2bjMz
 ```
 
 An unknown name stops the build and names the file.

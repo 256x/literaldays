@@ -64,11 +64,11 @@ with output directory `public`. Run the `go get -tool` line again to upgrade.
 `go tool literaldays version` prints which release you are running.
 
 The host needs Go. The `tool` line in `go.mod` is from Go 1.24, and
-literaldays itself declares Go 1.27.3 in its `go.mod`, so `go get -tool` raises
-the `go` line of your site to that. An older Go downloads the toolchain it needs
-by itself, but on a host it is simpler to ask for that version: on Cloudflare
-Pages set the environment variable `GO_VERSION` (to `1.27.3`, for instance).
-Other hosts have a similar setting.
+literaldays itself needs Go 1.26 (one of its libraries does), so `go get -tool`
+raises the `go` line of your site to that. An older Go downloads the toolchain
+it needs by itself, but on a host it is simpler to ask for a version: on
+Cloudflare Pages set the environment variable `GO_VERSION` (to `1.26.0` or
+newer, for instance). Other hosts have a similar setting.
 
 ## Site layout
 

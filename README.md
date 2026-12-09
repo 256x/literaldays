@@ -235,7 +235,7 @@ generator because [fumi.day](https://fumi.day) uses them.
 
 ### Short posts ("hoge")
 
-Posts tagged `hoge`, kept in `content/hoge/`, are short posts apart from the
+Posts in `content/hoge/` (or tagged `hoge`) are short posts apart from the
 diary: no page of their own, and not in the post list, the feed or the search.
 They are numbered from the oldest (`.Page.HogeNum`), listed newest first on
 `/hoge/` with `hoge_per_page` per page (needs `templates/hoge.html`), and the

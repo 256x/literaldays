@@ -357,3 +357,45 @@ func TestMenuConfig(t *testing.T) {
 		t.Errorf("no menu: %+v, %v", c.Menu, err)
 	}
 }
+
+// Hoge posts are recognized by their folder, and a month that has only hoge
+// posts gets no archive page and no link in the table.
+func TestHogeByFolder(t *testing.T) {
+	post := func(date string) string { return "+++\ndate = \"" + date + "\"\n+++\n\ntext " + date + "\n" }
+	files := map[string]string{
+		"site.toml":            "title = \"s\"\nbase_url = \"https://example.test\"\n",
+		"assets/css/style.css": "a { color: red; }",
+		"static/.keep":         "",
+		"templates/base.html":  `{{ template "main" . }}`,
+		"content/posts/a.md":   post("2020-01-01"),
+		"content/hoge/h1.md":   post("2020-02-01"),
+		"content/hoge/h2.md":   post("2020-02-02"),
+		"content/archives.md":  "---\ntitle: a\nlayout: archives\nurl: /archives\n---\n",
+	}
+	for name, body := range map[string]string{
+		"home":     `latest={{ with .Page }}{{ .Base }}{{ end }}`,
+		"single":   `{{ .Page.Content }}`,
+		"list":     `{{ range .Pages }}{{ .Base }},{{ end }}`,
+		"hoge":     `{{ range .Pages }}#{{ .HogeNum }}{{ end }}`,
+		"archives": `{{ range .Years }}{{ range .Months }}{{ if .Has }}{{ .Key }};{{ end }}{{ end }}{{ end }}`,
+	} {
+		files["templates/"+name+".html"] = `{{ define "main" }}` + body + `{{ end }}`
+	}
+	dir := writeSite(t, files)
+	out := filepath.Join(dir, "public")
+	if err := build(dir, out, true, newFetchMemo()); err != nil {
+		t.Fatal(err)
+	}
+	if got := read(t, filepath.Join(out, "hoge/index.html")); got != "#2#1" {
+		t.Errorf("hoge page = %q", got)
+	}
+	if got := read(t, filepath.Join(out, "index.html")); got != "latest=a" {
+		t.Errorf("home = %q: a hoge post must not be a diary post", got)
+	}
+	if got := read(t, filepath.Join(out, "archives/index.html")); got != "202001;" {
+		t.Errorf("archive table = %q", got)
+	}
+	if _, err := os.Stat(filepath.Join(out, "archive/202002/index.html")); err == nil {
+		t.Error("a month with only hoge posts should have no archive page")
+	}
+}

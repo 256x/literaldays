@@ -78,7 +78,9 @@ type Page struct {
 	HogeNum  int
 }
 
-func (p *Page) IsHoge() bool { return slices.Contains(p.Tags, "hoge") }
+// IsHoge reports whether the page is a hoge post: it lives in content/hoge/, or
+// it has the tag "hoge" (the older way).
+func (p *Page) IsHoge() bool { return p.Section == "hoge" || slices.Contains(p.Tags, "hoge") }
 
 func splitFrontMatter(src string) (map[string]any, string, error) {
 	src = strings.TrimPrefix(src, "\ufeff")

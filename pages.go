@@ -103,16 +103,12 @@ func (b *builder) fixed() error {
 // year/month table. It replaces the plain page that fixed wrote for the table.
 func (b *builder) archives() error {
 	terms := map[string][]*Page{}
-	months := map[string]bool{}
 	for _, p := range b.pages {
 		for _, t := range slices.Concat(p.Tags, p.Series) {
 			if t != "hoge" && t != "" {
 				slug := strings.ReplaceAll(strings.ToLower(t), " ", "-")
 				terms[slug] = append(terms[slug], p)
 			}
-		}
-		if !p.Date.IsZero() {
-			months[p.Date.Format("200601")] = true
 		}
 	}
 	// Every post belongs to the archive of its month, tagged or not.
@@ -126,10 +122,13 @@ func (b *builder) archives() error {
 		}
 	}
 	// Month tags, oldest first, so that each can link to its neighbours.
+	// The table links exactly the months that have a page.
 	var monthly []string
+	months := map[string]bool{}
 	for slug := range terms {
 		if _, err := time.Parse("200601", slug); err == nil {
 			monthly = append(monthly, slug)
+			months[slug] = true
 		}
 	}
 	slices.Sort(monthly)

@@ -6,7 +6,7 @@
 
 - TOML または YAML の front matter つき Markdown
 - リンクカード: `@card URL` で、どのページでもタイトル・画像・説明を表示
-- 画像、YouTube、Spotify、X の埋め込み。自分で書式を足すことも可能
+- 画像、YouTube、Spotify、X の埋め込み。自分で@記法を足すことも可能
 - 月別アーカイブと全文検索を標準装備。検索にサーバーは不要
 - RSS とサイトマップ
 - 前後の記事へのリンク。日記向けに「別の年の同じ日」へのリンクも
@@ -74,7 +74,7 @@ site.toml                title, base_url, posts_dir, rss_limit, [[menu]]
 content/posts/*.md       記事。/posts/<ファイル名>/ に出力
 content/*.md             固定ページ(about, archives, search など)。/<ファイル名>/ に出力
 templates/               base, home, single, list (必須), archives, search
-templates/shortcodes/    @書式ごとに1ファイル
+templates/shortcodes/    @記法ごとに1ファイル
 assets/css/style.css     圧縮してハッシュ付きの名前で出力
 static/                  そのままコピー
 data/ogp.json            リンクカードのキャッシュ
@@ -133,9 +133,9 @@ icon = "fa-regular fa-calendar"   # 省略可
 
 ビルドのたびに `index.json` が作られる。全記事のタイトルと本文が入っている。雛形の `search.html` がそれを読み込み、ブラウザの中で絞り込むので、動かすものも設定も要らない。検索が要らなければ、`content/search.md`、`templates/search.html`、`site.toml` の `[[menu]]` にある Search の項目を削除する。
 
-## 書式(ディレクティブ)
+## @記法
 
-コードブロックの外にある、`@` で始まる行は、`templates/shortcodes/<名前>.html` の出力に置き換えられる。
+コードブロックの外にある、`@` で始まる行(@記法)は、`templates/shortcodes/<名前>.html` の出力に置き換えられる。
 
 ```
 @img photo.jpg                       /img/photo.jpg 。static/img/ から
@@ -159,7 +159,7 @@ literaldays fetch        # 新しい URL を data/ogp.json に追加
 
 `data/ogp.json` はコミットしておく。キャッシュ済みのカードは、ネットワーク無しでそのまま使われる。取得したくない URL は、このファイルに `"https://…": {}` と書いておく。自分のサイト(`base_url`)へのリンクは、手元の記事から読み取る。
 
-### 自分の書式を作る
+### 自分の@記法を作る
 
 `templates/shortcodes/hello.html` を作る。
 
@@ -192,27 +192,27 @@ literaldays fetch        # 新しい URL を data/ogp.json に追加
 | `.Same` | 別の年の、同じ月日の記事 |
 | `.Older`、`.Newer` | 月ごとの一覧で、前の月 / 次の月のアドレス |
 
-**関数**: `abs`(ルート相対 URL を絶対 URL に)、`truncate N s`、`base`、`dir`、`linkify`、`num`、`srcattr`(非 ASCII の URL を読める形のまま保つ `src` 属性)、`version`(生成器のリリース。`v0.3.1` など。ソースからのビルドなら `dev`)、リンクカード用の `webcard`。
+**関数**: `abs`(ルート相対 URL を絶対 URL に)、`truncate N s`、`base`、`dir`、`linkify`、`num`、`srcattr`(非 ASCII の URL を読める形のまま保つ `src` 属性)、`version`(ジェネレータのリリース。`v0.3.1` など。ソースからのビルドなら `dev`)、リンクカード用の `webcard`。
 
 雛形のテンプレートが、いちばん短い動く例。
 
 ## Hugo との違い
 
-テンプレートの構文は同じで、共通するのはそれだけ。設定するタクソノミーも、`partial` も、`.Site.Pages` も、テーマも、ショートコードの `{{< >}}` 構文も無い。書式は `@` で始まる1行。そのかわり、覚えることがほとんど無い。
+テンプレートの構文は同じで、共通するのはそれだけ。設定するタクソノミーも、`partial` も、`.Site.Pages` も、テーマも、ショートコードの `{{< >}}` 構文も無い。@記法は `@` で始まる1行。そのかわり、覚えることがほとんど無い。
 
 ## 作者のサイト固有の機能
 
-ふつうのサイトには要らないので、雛形には入れていない。[fumi.day](https://fumi.day) が使っているため、生成器の中には入っている。
+ふつうのサイトには要らないので、雛形には入れていない。[fumi.day](https://fumi.day) が使っているため、ジェネレータの中には入っている。
 
 ### 短い投稿(「ほげ」)
 
-`content/hoge/` にある記事(または `hoge` のタグが付いた記事)は、日記とは別の短い投稿になる。専用のページは無く、記事の一覧にも、フィードにも、検索にも出ない。古い順に番号が振られ(`.Page.HogeNum`)、`/hoge/` に新しい順で `hoge_per_page` 件ずつ並び(`templates/hoge.html` が必要)、最新のものが `.Site.Latest` になる。`@hoge 12` で、ほげ12番を記事に埋め込める。ほげの中では、ディレクティブは解釈されない(スマホで打つものなので)。メールでの投稿のしかたは、[docs/email-posting.md](docs/email-posting.md)(英語)に書いてある。
+`content/hoge/` にある記事(または `hoge` のタグが付いた記事)は、日記とは別の短い投稿になる。専用のページは無く、記事の一覧にも、フィードにも、検索にも出ない。古い順に番号が振られ(`.Page.HogeNum`)、`/hoge/` に新しい順で `hoge_per_page` 件ずつ並び(`templates/hoge.html` が必要)、最新のものが `.Site.Latest` になる。`@hoge 12` で、ほげ12番を記事に埋め込める。ほげの中では、@記法は解釈されない(スマホで打つものなので)。メールでの投稿のしかたは、[docs/email-posting.md](docs/email-posting.md)(英語)に書いてある。
 
-### そのほかの書式
+### そのほかの@記法
 
 `@amazon URL [画像] タイトル | 著者`(Amazon のページのカード)、`@mixi2`、`@tiktok`、`@twitter`(`@x` と同じ)、`@video SRC [autoplay] [loop]`、`@message [入力欄の文言]`。それぞれ、同じ名前のテンプレートが `templates/shortcodes/` に必要。`@message` は入力欄の文言を渡すだけで、フォームと受け口はサイトの側にある。
 
 ## 補足
 
 - 日本語の日記のために作ってある。フィードは `lang=ja` で、日付は JST として読む
-- 生成器は MIT ライセンス
+- ジェネレータは MIT ライセンス

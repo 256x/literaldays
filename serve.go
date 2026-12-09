@@ -63,23 +63,26 @@ func serve(dir, addr string) error {
 
 	// Shared across rebuilds so that uncached webcards are fetched only once.
 	memo := newFetchMemo()
-	var mu sync.Mutex
-	var built time.Time
+	var mu sync.RWMutex // write: rebuilding; read: serving the output
+	var seen time.Time  // newest source time the last build attempt covered
+	var buildErr error  // how that attempt ended
 	var lastErr string
 	color := useColor()
 	stamp := func() string { return paint(color, "2", time.Now().Format("15:04:05")) }
-	// rebuild builds when a source changed. A failure is also written to the
-	// terminal, once per distinct message, so it is not only in the browser.
+	// rebuild builds when a source changed since the last attempt and tells the
+	// terminal how it went. A failed build is not retried until a file changes
+	// again, and the same error is printed only once.
 	rebuild := func(first bool) error {
+		m := latestMod(dir)
 		mu.Lock()
 		defer mu.Unlock()
-		m := latestMod(dir)
-		if !built.IsZero() && !m.After(built) {
-			return nil
+		if !seen.IsZero() && !m.After(seen) {
+			return buildErr
 		}
 		start := time.Now()
 		n, err := buildSite(dir, out, false, memo)
 		took := time.Since(start)
+		seen, buildErr = m, err
 		if err != nil {
 			if msg := err.Error(); msg != lastErr && !first {
 				fmt.Printf("%s  %s %s\n", stamp(), paint(color, "31;1", "error"), msg)
@@ -87,7 +90,7 @@ func serve(dir, addr string) error {
 			}
 			return err
 		}
-		built, lastErr = m, ""
+		lastErr = ""
 		if first {
 			fmt.Print(banner(version(), "http://"+addr+"/", n, took, color))
 		} else {
@@ -98,6 +101,13 @@ func serve(dir, addr string) error {
 	if err := rebuild(true); err != nil {
 		return err
 	}
+	// Watch the sources, so that a change is built and reported when it is
+	// saved, not when the browser next asks.
+	go func() {
+		for range time.Tick(700 * time.Millisecond) {
+			rebuild(false)
+		}
+	}()
 
 	pages := http.FileServer(http.Dir(out))
 	static := http.FileServer(http.Dir(filepath.Join(dir, "static")))
@@ -106,6 +116,8 @@ func serve(dir, addr string) error {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
+		mu.RLock()
+		defer mu.RUnlock()
 		p := filepath.Join(dir, "static", filepath.FromSlash(filepath.Clean("/"+r.URL.Path)))
 		if i, err := os.Stat(p); err == nil && !i.IsDir() {
 			static.ServeHTTP(w, r)

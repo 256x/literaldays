@@ -32,8 +32,9 @@ the posts are plain text files: `grep` them.
 
 That is why full-text search comes built in, not as an extra. A diary is written
 for yourself, and you are its reader. You remember the words you wrote, not the
-category you would have filed them under. So the one thing it has to do well is
-find those words.
+category you would have filed them under. You are the one searching, and your
+memory is all you have to go on. What matters is that you can type what you
+remember and find it, with no tags in the way.
 
 The same idea as [Literal Memo](https://github.com/256x/memo): write first,
 organize never.

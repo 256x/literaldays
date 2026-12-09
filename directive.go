@@ -69,7 +69,7 @@ func parseDirective(name, args string, page *Page) *Shortcode {
 		}
 	case "mixi2": // URL title
 		sc.named["url"], sc.named["title"] = at(0), rest(1)
-	case "tiktok", "twitter":
+	case "tiktok", "twitter", "x":
 		sc.named["url"] = at(0)
 	case "video": // src [autoplay] [loop]
 		sc.named["src"] = at(0)

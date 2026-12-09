@@ -94,6 +94,7 @@ A line that starts with `@`, outside code blocks, is replaced by the output of
 @card https://example.com/           link card
 @youtube TvnYmWpD_T8                 an ID or a URL
 @spotify https://open.spotify.com/track/54X78diSLoUDI3joC2bjMz
+@x https://x.com/jack/status/20      embed a post from X
 ```
 
 An unknown name stops the build and names the file.

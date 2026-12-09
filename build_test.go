@@ -214,7 +214,7 @@ func TestInitStarter(t *testing.T) {
 			t.Errorf("20260101 lacks %q", want)
 		}
 	}
-	for _, want := range []string{"youtube-nocookie.com/embed/TvnYmWpD_T8", "open.spotify.com/embed/track/54X78diSLoUDI3joC2bjMz", `class="twitter-tweet"`, "https://x.com/jack/status/20"} {
+	for _, want := range []string{"youtube-nocookie.com/embed/PT2_F-1esPk", "open.spotify.com/embed/track/7BKLCZ1jbUBVqRi2FVlTVw", `class="twitter-tweet"`, "https://x.com/jack/status/20"} {
 		if !strings.Contains(second, want) {
 			t.Errorf("20260102 lacks %q", want)
 		}

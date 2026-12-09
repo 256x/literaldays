@@ -115,8 +115,8 @@ A line that starts with `@`, outside code blocks, is replaced by the output of
 ```
 @img photo.jpg                       /img/photo.jpg, from static/img/
 @card https://example.com/           link card
-@youtube TvnYmWpD_T8                 an ID or a URL
-@spotify https://open.spotify.com/track/54X78diSLoUDI3joC2bjMz
+@youtube PT2_F-1esPk                 an ID or a URL
+@spotify https://open.spotify.com/track/7BKLCZ1jbUBVqRi2FVlTVw
 @x https://x.com/jack/status/20      embed a post from X
 ```
 

@@ -202,7 +202,7 @@ func TestInitStarter(t *testing.T) {
 	if err := build(dir, out, true, newFetchMemo()); err != nil {
 		t.Fatal(err)
 	}
-	for _, f := range []string{"index.html", "about/index.html", "posts/index.html", "search/index.html", "index.xml", "sitemap.xml", "img/sample.svg", "favicon.svg"} {
+	for _, f := range []string{"index.html", "about/index.html", "posts/index.html", "search/index.html", "index.xml", "sitemap.xml", "img/jellyfish.jpg", "favicon.svg"} {
 		if _, err := os.Stat(filepath.Join(out, f)); err != nil {
 			t.Errorf("missing %s", f)
 		}
@@ -215,7 +215,7 @@ func TestInitStarter(t *testing.T) {
 			t.Errorf("the Markdown sample lacks %q", want)
 		}
 	}
-	for _, want := range []string{`src="/img/sample.svg"`, "CardTitle", "CardDesc"} {
+	for _, want := range []string{`src="/img/jellyfish.jpg"`, "CardTitle", "CardDesc"} {
 		if !strings.Contains(second, want) {
 			t.Errorf("20260102 lacks %q", want)
 		}

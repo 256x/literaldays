@@ -166,6 +166,30 @@ configure, no `partial`, no `.Site.Pages`, no themes and no shortcode
 `{{< >}}` syntax. Directives are one line starting with `@`. In exchange there
 is almost nothing to learn.
 
+## Features of the author's own site
+
+Not needed for an ordinary site, and left out of the starter. They are in the
+generator because [fumi.day](https://fumi.day) uses them.
+
+### Short posts ("hoge")
+
+Posts tagged `hoge`, kept in `content/hoge/`, are short posts apart from the
+diary: no page of their own, and not in the post list, the feed or the search.
+They are numbered from the oldest (`.Page.HogeNum`), listed newest first on
+`/hoge/` with `hoge_per_page` per page (needs `templates/hoge.html`), and the
+newest is `.Site.Latest`. `@hoge 12` embeds hoge number 12 in a
+post, and directives are not interpreted inside hoge posts, because they are
+typed on a phone. Posting by email is described in
+[docs/email-posting.md](docs/email-posting.md).
+
+### Other directives
+
+`@amazon URL [image] Title | Author` (a card for an Amazon page), `@mixi2`,
+`@tiktok`, `@twitter` (the same as `@x`), `@video SRC [autoplay] [loop]` and
+`@message [placeholder]`. They need a template of the same name in
+`templates/shortcodes/`. `@message` only passes the placeholder text on; the form
+and what receives it belong to the site.
+
 ## Notes
 
 - Written for a diary in Japanese; feeds are marked `lang=ja` and dates

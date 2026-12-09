@@ -28,10 +28,26 @@ videos on a page whose address is an IP number.
 `init` writes a small working site (two posts, month archives, a search page, a few templates, one stylesheet).
 It never overwrites files.
 
+## Publish
+
+The result of `literaldays build` is plain files in `public/`: no server and
+no runtime. Two ways to put them online.
+
+**Build here, upload the folder.** Run `literaldays build` on your own machine
+and copy `public/` to whatever serves static files: `rsync` to your own server,
+a GitHub Pages branch, Netlify's drag and drop, Cloudflare Pages' direct upload,
+an S3 bucket. The host needs nothing but the files.
+
+**Let the host build it.** Push the site repository and have the host run one
+command whenever you push. Cloudflare Pages works this way (it is what runs
+fumi.day). Netlify, GitHub Pages with Actions and similar hosts should work the
+same, since all they need is Go and one command, but only Cloudflare Pages has
+been tried.
+
 ### Pin the version in your site repository
 
-So that a host such as Cloudflare Pages builds with exactly the version you
-tested, record it in the site repository, once:
+So that the host builds with exactly the version you tested, record it in the
+site repository, once:
 
 ```
 go mod init github.com/you/site
@@ -46,7 +62,10 @@ go tool literaldays build
 
 with output directory `public`. Run the `go get -tool` line again to upgrade.
 `go tool literaldays version` prints which release you are running.
-Hosts need Go available (set `GO_VERSION` on Cloudflare Pages).
+
+The host needs Go 1.24 or newer (the `tool` line in `go.mod` is from 1.24). On
+Cloudflare Pages set the environment variable `GO_VERSION`, for instance
+`1.27.3`. Other hosts have a similar setting for the Go version.
 
 ## Site layout
 

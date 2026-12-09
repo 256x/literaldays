@@ -209,14 +209,20 @@ func TestInitStarter(t *testing.T) {
 	}
 	first := read(t, filepath.Join(out, "posts/20260101/index.html"))
 	second := read(t, filepath.Join(out, "posts/20260102/index.html"))
-	for _, want := range []string{`src="/img/sample.svg"`, "CardTitle", "CardDesc"} {
+	third := read(t, filepath.Join(out, "posts/20260103/index.html"))
+	for _, want := range []string{"<del>", "<table>", "<blockquote>", `type="checkbox"`, `class="highlight"`, `<a href="https://go.dev/">`} {
 		if !strings.Contains(first, want) {
-			t.Errorf("20260101 lacks %q", want)
+			t.Errorf("the Markdown sample lacks %q", want)
+		}
+	}
+	for _, want := range []string{`src="/img/sample.svg"`, "CardTitle", "CardDesc"} {
+		if !strings.Contains(second, want) {
+			t.Errorf("20260102 lacks %q", want)
 		}
 	}
 	for _, want := range []string{"youtube-nocookie.com/embed/PT2_F-1esPk", "open.spotify.com/embed/track/7BKLCZ1jbUBVqRi2FVlTVw", `class="twitter-tweet"`, "https://x.com/jack/status/20"} {
-		if !strings.Contains(second, want) {
-			t.Errorf("20260102 lacks %q", want)
+		if !strings.Contains(third, want) {
+			t.Errorf("20260103 lacks %q", want)
 		}
 	}
 	home := read(t, filepath.Join(out, "index.html"))
@@ -238,16 +244,10 @@ func TestInitStarter(t *testing.T) {
 		t.Error("the search index lacks the post text")
 	}
 	// The directive lines shown inside code blocks stay as written.
-	if !strings.Contains(second, "@youtube https://www.youtube.com/watch?v=PT2_F-1esPk") {
+	if !strings.Contains(third, "@youtube https://www.youtube.com/watch?v=PT2_F-1esPk") {
 		t.Error("the written form of @youtube is missing from the sample")
 	}
-	third := read(t, filepath.Join(out, "posts/20260103/index.html"))
-	for _, want := range []string{"<del>", "<table>", "<blockquote>", `type="checkbox"`, `class="highlight"`, `<a href="https://go.dev/">`} {
-		if !strings.Contains(third, want) {
-			t.Errorf("the Markdown sample lacks %q", want)
-		}
-	}
-	if strings.Contains(first+second, "LDSC") {
+	if strings.Contains(first+second+third, "LDSC") {
 		t.Error("a directive was left unexpanded")
 	}
 	if strings.Contains(read(t, filepath.Join(out, "sitemap.xml")), "/hoge/") {

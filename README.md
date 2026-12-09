@@ -61,7 +61,7 @@ static/                  copied as is
 data/ogp.json            link card cache
 ```
 
-The posts live in `content/posts/`. To use another name, set `posts_dir = "entries"`
+The posts live in `content/posts/`. To use another name, set `posts_dir = "journal"`
 in `site.toml`; the address follows. The newest post is the home page,
 `/posts/` lists all posts, and `/archive/202601/` lists a month.
 Months come from the post dates; there is nothing to tag.

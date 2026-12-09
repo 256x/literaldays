@@ -5,3 +5,20 @@ base_url = "https://example.com"
 posts_dir = "posts"
 # Posts in index.xml.
 rss_limit = 20
+
+# The menu in the header. "icon" is optional: Font Awesome class names
+# (https://fontawesome.com/search?o=r&m=free). Without it the name is shown.
+[[menu]]
+name = "Archive"
+url = "/archives/"
+icon = "fa-regular fa-calendar"
+
+[[menu]]
+name = "Search"
+url = "/search/"
+icon = "fa-solid fa-magnifying-glass"
+
+[[menu]]
+name = "About"
+url = "/about/"
+icon = "fa-regular fa-user"

@@ -4,6 +4,7 @@ body { margin: 0 auto; max-width: 42rem; padding: 0 1rem; color: var(--text); fo
 a { color: inherit; }
 header { display: flex; justify-content: space-between; align-items: baseline; padding: 1.5rem 0; border-bottom: 1px solid var(--line); }
 header nav a { margin-left: 1rem; color: var(--meta); text-decoration: none; }
+header nav i { font-size: 1.1rem; }
 .logo { font-weight: 700; text-decoration: none; }
 main { padding: 1.5rem 0; }
 time { color: var(--meta); font-size: 0.9rem; }

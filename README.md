@@ -51,7 +51,7 @@ Hosts need Go available (set `GO_VERSION` on Cloudflare Pages).
 ## Site layout
 
 ```
-site.toml                title, base_url, posts_dir, rss_limit
+site.toml                title, base_url, posts_dir, rss_limit, [[menu]]
 content/posts/*.md       the posts, at /posts/<file name>/
 content/*.md             fixed pages (about, archives, search ...), at /<file name>/
 templates/               base, home, single, list  (required), archives, search
@@ -87,6 +87,7 @@ The starter is plain on purpose. Where to change what:
 | to change | edit |
 |---|---|
 | site name, address, posts folder | `site.toml` |
+| the menu in the header (names, addresses, icons) | `[[menu]]` in `site.toml` |
 | favicon | replace `static/favicon.svg` (or add `static/favicon.ico` and change the `<link rel="icon">` in `base.html`) |
 | colors, fonts, spacing | `assets/css/style.css` |
 | header, menu, footer, `<head>` | `templates/base.html` |
@@ -99,6 +100,21 @@ The starter is plain on purpose. Where to change what:
 | images and other files served as they are | `static/` (`static/img/` for `@img`) |
 
 Fonts and scripts from other sites go in the `<head>` of `base.html`.
+
+### The menu
+
+```
+[[menu]]
+name = "Archive"
+url = "/archives/"
+icon = "fa-regular fa-calendar"   # optional
+```
+
+One block per item, in the order shown. `icon` is a set of
+[Font Awesome](https://fontawesome.com/search?o=r&m=free) (free) class names;
+without it the name is shown as text. The starter's `base.html` loads Font
+Awesome from a CDN and lists `.Site.Menu`; remove the `<link>` if you use no
+icons.
 
 ## Search
 
@@ -166,7 +182,7 @@ another with `layout:` in its front matter, as `content/search.md` and
 
 | | |
 |---|---|
-| `.Site` | `Title`, `BaseURL`, `RSSLimit`, `Year`, `CSS`, `Integrity` (use the last two in `<link rel="stylesheet">`) |
+| `.Site` | `Title`, `BaseURL`, `RSSLimit`, `Year`, `Menu`, `CSS`, `Integrity` (use the last two in `<link rel="stylesheet">`) |
 | `.Title` | page `<title>`, empty on the home page |
 | `.Page` | the post: `Title`, `Date`, `Base` (file name), `URL`, `Content`, `Plain`, `Subtitle`, `Image` |
 | `.Prev`, `.Next` | older / newer post |

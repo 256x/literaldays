@@ -6,12 +6,16 @@
   <title>{{ if .Title }}{{ .Title }} | {{ end }}{{ .Site.Title }}</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="alternate" type="application/rss+xml" href="/index.xml" title="{{ .Site.Title }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="{{ .Site.CSS }}" integrity="{{ .Site.Integrity }}" crossorigin="anonymous">
 </head>
 <body>
   <header>
     <a class="logo" href="/">{{ .Site.Title }}</a>
-    <nav><a href="/archives/">Archive</a> <a href="/search/">Search</a> <a href="/about/">About</a></nav>
+    <nav>
+      {{ range .Site.Menu }}<a href="{{ .URL }}" title="{{ .Name }}" aria-label="{{ .Name }}">{{ with .Icon }}<i class="{{ . }}"></i>{{ else }}{{ .Name }}{{ end }}</a>
+      {{ end }}
+    </nav>
   </header>
   <main>
     {{ template "main" . }}

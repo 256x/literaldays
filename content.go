@@ -33,16 +33,29 @@ func loadConfig(dir string) (Config, error) {
 	case c.RSSLimit < 0:
 		return c, fmt.Errorf("site.toml: rss_limit must not be negative")
 	}
+	for i, m := range c.Menu {
+		if m.Name == "" || m.URL == "" {
+			return c, fmt.Errorf("site.toml: menu entry %d needs both name and url", i+1)
+		}
+	}
 	return c, nil
 }
 
 // Config is site.toml.
 type Config struct {
-	Title       string `toml:"title"`
-	BaseURL     string `toml:"base_url"` // without trailing slash
-	RSSLimit    int    `toml:"rss_limit"`
-	HogePerPage int    `toml:"hoge_per_page"`
-	PostsDir    string `toml:"posts_dir"` // directory under content/ that holds the posts
+	Title       string     `toml:"title"`
+	BaseURL     string     `toml:"base_url"` // without trailing slash
+	RSSLimit    int        `toml:"rss_limit"`
+	HogePerPage int        `toml:"hoge_per_page"`
+	PostsDir    string     `toml:"posts_dir"` // directory under content/ that holds the posts
+	Menu        []MenuItem `toml:"menu"`
+}
+
+// MenuItem is one [[menu]] entry of site.toml, for the templates to list.
+type MenuItem struct {
+	Name string `toml:"name"` // text, and the label of an icon
+	URL  string `toml:"url"`
+	Icon string `toml:"icon"` // class names of an icon font, such as "fa-solid fa-house"
 }
 
 // Page is one markdown file under content/.

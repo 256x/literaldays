@@ -219,6 +219,12 @@ func TestInitStarter(t *testing.T) {
 			t.Errorf("20260102 lacks %q", want)
 		}
 	}
+	home := read(t, filepath.Join(out, "index.html"))
+	for _, want := range []string{`href="/search/"`, `aria-label="Search"`, `class="fa-solid fa-magnifying-glass"`} {
+		if !strings.Contains(home, want) {
+			t.Errorf("the menu lacks %q", want)
+		}
+	}
 	if !strings.Contains(read(t, filepath.Join(out, "archive/202601/index.html")), "20260102") {
 		t.Error("the month archive does not list its posts")
 	}
@@ -313,5 +319,27 @@ func TestVersion(t *testing.T) {
 	}
 	if got := read(t, filepath.Join(out, "posts/a/index.html")); !strings.Contains(got, "v="+version()) {
 		t.Errorf("page = %q", got)
+	}
+}
+
+func TestMenuConfig(t *testing.T) {
+	dir := t.TempDir()
+	write := func(body string) {
+		if err := os.WriteFile(filepath.Join(dir, "site.toml"), []byte("base_url = \"https://example.test\"\n"+body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("[[menu]]\nname = \"A\"\nurl = \"/a/\"\nicon = \"fa-solid fa-a\"\n\n[[menu]]\nname = \"B\"\nurl = \"/b/\"\n")
+	c, err := loadConfig(dir)
+	if err != nil || len(c.Menu) != 2 || c.Menu[0].Icon != "fa-solid fa-a" || c.Menu[1].Icon != "" {
+		t.Errorf("menu = %+v, %v", c.Menu, err)
+	}
+	write("[[menu]]\nname = \"A\"\n")
+	if _, err := loadConfig(dir); err == nil {
+		t.Error("a menu entry without url should be rejected")
+	}
+	write("")
+	if c, err := loadConfig(dir); err != nil || len(c.Menu) != 0 {
+		t.Errorf("no menu: %+v, %v", c.Menu, err)
 	}
 }

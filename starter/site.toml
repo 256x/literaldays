@@ -1,5 +1,7 @@
 title = "My Diary"
 # The address the site is published at, without a trailing slash.
 base_url = "https://example.com"
+# The directory under content/ that holds the posts, and their address: /posts/.
+diary = "posts"
 # Posts in index.xml.
 rss_limit = 20

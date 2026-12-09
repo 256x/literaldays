@@ -18,7 +18,7 @@ import (
 var jst = time.FixedZone("JST", 9*60*60)
 
 func loadConfig(dir string) (Config, error) {
-	c := Config{RSSLimit: 20, HogePerPage: 12}
+	c := Config{RSSLimit: 20, HogePerPage: 12, Diary: "posts"}
 	if _, err := toml.DecodeFile(filepath.Join(dir, "site.toml"), &c); err != nil {
 		return c, err
 	}
@@ -28,6 +28,8 @@ func loadConfig(dir string) (Config, error) {
 		return c, fmt.Errorf("site.toml: base_url must be an absolute URL")
 	case c.HogePerPage < 1:
 		return c, fmt.Errorf("site.toml: hoge_per_page must be at least 1")
+	case c.Diary == "" || strings.ContainsAny(c.Diary, "/\\") || slices.Contains([]string{".", "..", "hoge", "archive", "archives"}, c.Diary):
+		return c, fmt.Errorf("site.toml: diary must be a plain directory name under content/, not %q", c.Diary)
 	case c.RSSLimit < 0:
 		return c, fmt.Errorf("site.toml: rss_limit must not be negative")
 	}
@@ -40,12 +42,13 @@ type Config struct {
 	BaseURL     string `toml:"base_url"` // without trailing slash
 	RSSLimit    int    `toml:"rss_limit"`
 	HogePerPage int    `toml:"hoge_per_page"`
+	Diary       string `toml:"diary"` // directory under content/ that holds the posts
 }
 
 // Page is one markdown file under content/.
 type Page struct {
 	Path    string // source file, relative to the site directory
-	Section string // "of", "hoge" or "" (top level)
+	Section string // directory under content/: the diary, "hoge", or "" (top level)
 	Base    string // file name without .md
 	Title   string
 	Date    time.Time
@@ -238,11 +241,11 @@ func numberHoge(pages []*Page) {
 	}
 }
 
-// diary returns the "of" posts without hoge, newest first.
-func diary(pages []*Page) []*Page {
+// diary returns the posts in the given section without hoge, newest first.
+func diary(pages []*Page, section string) []*Page {
 	var out []*Page
 	for _, p := range pages {
-		if p.Section == "of" && !p.IsHoge() {
+		if p.Section == section && !p.IsHoge() {
 			out = append(out, p)
 		}
 	}

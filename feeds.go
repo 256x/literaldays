@@ -52,7 +52,7 @@ func (b *builder) rss() error {
     <atom:link href="%[2]s/index.xml" rel="self" type="application/rss+xml" />
 `, xmlText(b.site.Title), base, time.Now().In(jst).Format(time.RFC1123Z))
 
-	posts := b.section("of")
+	posts := b.section(b.site.Diary)
 	for _, p := range posts[:min(b.site.RSSLimit, len(posts))] {
 		title := p.Title
 		if p.Subtitle != "" {
@@ -82,7 +82,7 @@ func (b *builder) searchIndex() error {
 		Slug      string `json:"slug"`
 	}
 	var index []entry
-	for _, p := range b.section("of") {
+	for _, p := range b.section(b.site.Diary) {
 		index = append(index, entry{p.Title, p.Subtitle, html.UnescapeString(p.Plain), b.site.BaseURL + p.URL, p.Date.Format("20060102"), p.Base})
 	}
 	j, err := json.Marshal(index)
@@ -101,7 +101,7 @@ func (b *builder) sitemap() error {
 		fmt.Fprintf(&sm, "<url><loc>%s/hoge/</loc></url>\n", base)
 	}
 	// Top level pages first, then posts, each newest first.
-	urls := slices.Concat(b.section(""), b.section("of"))
+	urls := slices.Concat(b.section(""), b.section(b.site.Diary))
 	for _, p := range urls {
 		mod := ""
 		if !p.Date.IsZero() {

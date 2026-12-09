@@ -47,8 +47,8 @@ Hosts need Go available (set `GO_VERSION` on Cloudflare Pages).
 ## Site layout
 
 ```
-site.toml                title, base_url, rss_limit
-content/of/*.md          diary posts, at /of/<file name>/
+site.toml                title, base_url, diary, rss_limit
+content/posts/*.md       the posts, at /posts/<file name>/
 content/*.md             fixed pages (about, archives, search ...), at /<file name>/
 templates/               base, home, single, list  (required), archives, search
 templates/shortcodes/    one file per @directive
@@ -57,8 +57,9 @@ static/                  copied as is
 data/ogp.json            link card cache
 ```
 
-Posts must live in `content/of/`; that name is fixed. The newest post is the
-home page, `/of/` lists all posts, and `/archive/202601/` lists a month.
+The posts live in `content/posts/`. To use another name, set `diary = "entries"`
+in `site.toml`; the address follows. The newest post is the home page,
+`/posts/` lists all posts, and `/archive/202601/` lists a month.
 Months come from the post dates; there is nothing to tag.
 
 ### Front matter

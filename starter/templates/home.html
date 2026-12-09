@@ -5,7 +5,7 @@
   <div class="content">{{ .Content }}</div>
 </article>
 {{ else }}
-<p>No posts yet. Add a file to <code>content/of/</code>.</p>
+<p>No posts yet. Add a file to <code>content/posts/</code>.</p>
 {{ end }}
 <nav class="pager">
   {{ with .Prev }}<a href="{{ .URL }}">&laquo; {{ .Title }}</a>{{ else }}<span></span>{{ end }}

@@ -30,7 +30,7 @@ func testSite() map[string]string {
 		return "+++\ndate = \"" + date + "\"\ntitle = \"T" + date[8:10] + "\"\n" + extra + "\n+++\n\n" + body + "\n"
 	}
 	files := map[string]string{
-		"site.toml":            "title = \"s\"\nbase_url = \"https://example.test\"\nhoge_per_page = 1\nrss_limit = 1\n",
+		"site.toml":            "title = \"s\"\nbase_url = \"https://example.test\"\ndiary = \"of\"\nhoge_per_page = 1\nrss_limit = 1\n",
 		"assets/css/style.css": "a { color: red; }",
 		"static/img/a.webp":    "x",
 		"content/of/a.md":      post("2020-01-01", `tags = ["202001"]`, "### First\n\n@img a"),
@@ -202,13 +202,13 @@ func TestInitStarter(t *testing.T) {
 	if err := build(dir, out, true, newFetchMemo()); err != nil {
 		t.Fatal(err)
 	}
-	for _, f := range []string{"index.html", "about/index.html", "of/index.html", "search/index.html", "index.xml", "sitemap.xml", "img/sample.svg"} {
+	for _, f := range []string{"index.html", "about/index.html", "posts/index.html", "search/index.html", "index.xml", "sitemap.xml", "img/sample.svg"} {
 		if _, err := os.Stat(filepath.Join(out, f)); err != nil {
 			t.Errorf("missing %s", f)
 		}
 	}
-	first := read(t, filepath.Join(out, "of/20260101/index.html"))
-	second := read(t, filepath.Join(out, "of/20260102/index.html"))
+	first := read(t, filepath.Join(out, "posts/20260101/index.html"))
+	second := read(t, filepath.Join(out, "posts/20260102/index.html"))
 	for _, want := range []string{`src="/img/sample.svg"`, "CardTitle", "CardDesc"} {
 		if !strings.Contains(first, want) {
 			t.Errorf("20260101 lacks %q", want)
@@ -267,5 +267,24 @@ func TestMinimalSite(t *testing.T) {
 	}
 	if err := build(dir, out, true, newFetchMemo()); err == nil {
 		t.Error("a missing required template should fail the build")
+	}
+}
+
+func TestDiaryName(t *testing.T) {
+	dir := t.TempDir()
+	write := func(body string) {
+		if err := os.WriteFile(filepath.Join(dir, "site.toml"), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("base_url = \"https://example.test\"\n")
+	if c, err := loadConfig(dir); err != nil || c.Diary != "posts" {
+		t.Errorf("default diary = %q, %v", c.Diary, err)
+	}
+	for _, bad := range []string{"", "a/b", "hoge", "archive", ".."} {
+		write("base_url = \"https://example.test\"\ndiary = \"" + bad + "\"\n")
+		if _, err := loadConfig(dir); err == nil {
+			t.Errorf("diary %q should be rejected", bad)
+		}
 	}
 }

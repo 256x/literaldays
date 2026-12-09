@@ -40,14 +40,14 @@ func sameDay(p *Page, posts []*Page) []*Page {
 
 // singles writes one page per diary post, linked to its neighbours.
 func (b *builder) singles() error {
-	posts := diary(b.pages)
+	posts := b.diary()
 	index := map[*Page]int{}
 	for i, p := range posts {
 		index[p] = i
 	}
 	var of []*Page
 	for _, p := range b.pages {
-		if p.Section != "of" {
+		if p.Section != b.site.Diary {
 			continue
 		}
 		of = append(of, p)
@@ -65,12 +65,12 @@ func (b *builder) singles() error {
 			return err
 		}
 	}
-	return b.html("/of/", "list", View{Title: "Of", Pages: listOrder(of)})
+	return b.html("/"+b.site.Diary+"/", "list", View{Title: capitalize(b.site.Diary), Pages: listOrder(of)})
 }
 
 // home shows the latest diary post.
 func (b *builder) home() error {
-	posts := diary(b.pages)
+	posts := b.diary()
 	v := View{}
 	if len(posts) > 0 {
 		v.Page = posts[0]
@@ -100,8 +100,7 @@ func (b *builder) fixed() error {
 }
 
 // archives writes a list per month (and per tag, if posts have tags) and the
-// year/month table. It replaces the
-// plain page that fixed wrote for the table.
+// year/month table. It replaces the plain page that fixed wrote for the table.
 func (b *builder) archives() error {
 	terms := map[string][]*Page{}
 	months := map[string]bool{}
@@ -117,7 +116,7 @@ func (b *builder) archives() error {
 		}
 	}
 	// Every diary post belongs to the archive of its month, tagged or not.
-	for _, p := range diary(b.pages) {
+	for _, p := range b.diary() {
 		if p.Date.IsZero() {
 			continue
 		}
@@ -136,9 +135,7 @@ func (b *builder) archives() error {
 	slices.Sort(monthly)
 
 	for slug, pages := range terms {
-		first, size := utf8.DecodeRuneInString(slug)
-		title := string(unicode.ToUpper(first)) + slug[size:]
-		v := View{Title: title, Pages: listOrder(pages)}
+		v := View{Title: capitalize(slug), Pages: listOrder(pages)}
 		if i, ok := slices.BinarySearch(monthly, slug); ok {
 			if i > 0 {
 				v.Older = "/archive/" + monthly[i-1] + "/"
@@ -214,3 +211,12 @@ func (b *builder) hogePages() error {
 	}
 	return b.write("hoge/page/1/index.html", []byte(`<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=/hoge/">`))
 }
+
+// capitalize upper-cases the first letter, for page titles made from a name.
+func capitalize(s string) string {
+	first, size := utf8.DecodeRuneInString(s)
+	return string(unicode.ToUpper(first)) + s[size:]
+}
+
+// diary returns the diary posts without hoge, newest first.
+func (b *builder) diary() []*Page { return diary(b.pages, b.site.Diary) }

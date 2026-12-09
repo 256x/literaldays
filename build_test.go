@@ -225,6 +225,10 @@ func TestInitStarter(t *testing.T) {
 			t.Errorf("20260103 lacks %q", want)
 		}
 	}
+	about := read(t, filepath.Join(out, "about/index.html"))
+	if !strings.Contains(about, ">literaldays</text>") || !strings.Contains(about, ">"+version()+"</text>") {
+		t.Errorf("the about page lacks the version badge:\n%s", about)
+	}
 	home := read(t, filepath.Join(out, "index.html"))
 	for _, want := range []string{`href="/search/"`, `aria-label="Search"`, `class="fa-solid fa-magnifying-glass"`} {
 		if !strings.Contains(home, want) {

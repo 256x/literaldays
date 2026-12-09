@@ -221,6 +221,8 @@ Create `templates/shortcodes/hello.html`:
 
 and write `@hello world` in a post. `.Get 0`, `.Get 1` … are the
 space-separated words after the name; `.Page` is the post being rendered.
+The starter's about page has one, `@ldbadge`: a badge that shows the version of
+literaldays, with the `version` function.
 
 ## Templates
 

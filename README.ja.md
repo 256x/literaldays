@@ -167,7 +167,7 @@ literaldays fetch        # 新しい URL を data/ogp.json に追加
 <p>Hello, {{ .Get 0 }}!</p>
 ```
 
-記事に `@hello world` と書く。`.Get 0`、`.Get 1` … は、名前の後ろに空白で区切って書いた語。`.Page` は、いま描画している記事。
+記事に `@hello world` と書く。`.Get 0`、`.Get 1` … は、名前の後ろに空白で区切って書いた語。`.Page` は、いま描画している記事。雛形の about ページに、例として `@ldbadge`(`version` 関数で、literaldays の版を表示するバッジ)が入っている。
 
 ## テンプレート
 

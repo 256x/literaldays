@@ -110,9 +110,10 @@ url = "/archives/"
 icon = "fa-regular fa-calendar"   # optional
 ```
 
-One block per item, in the order shown. `icon` is a set of
-[Font Awesome](https://fontawesome.com/search?o=r&m=free) (free) class names;
-without it the name is shown as text. The starter's `base.html` loads Font
+One block per item, in the order shown. With an `icon` (a set of
+[Font Awesome](https://fontawesome.com/search?o=r&m=free) free class names) only
+the icon is shown, and the name stays as its tooltip and screen reader label.
+Without an `icon` the name is shown as text. The starter's `base.html` loads Font
 Awesome from a CDN and lists `.Site.Menu`; remove the `<link>` if you use no
 icons.
 

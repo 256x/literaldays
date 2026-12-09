@@ -3,6 +3,7 @@ package main
 import (
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestFrontMatterAndOrder(t *testing.T) {
@@ -62,5 +63,20 @@ func TestDirectives(t *testing.T) {
 	hoge := &Page{Raw: "@someone hello", Tags: []string{"hoge"}}
 	if out, err := renderMarkdown(hoge, nil); err != nil || !strings.Contains(out, "@someone") {
 		t.Error(out, err)
+	}
+}
+
+func TestBanner(t *testing.T) {
+	plain := banner("v1.2.3", "http://localhost:1313/", 5, 343*time.Millisecond, false)
+	for _, want := range []string{"literaldays  v1.2.3", "http://localhost:1313/", "5 pages in 343ms", "Ctrl+C"} {
+		if !strings.Contains(plain, want) {
+			t.Errorf("banner lacks %q:\n%s", want, plain)
+		}
+	}
+	if strings.Contains(plain, "\x1b") {
+		t.Error("plain banner has escape codes")
+	}
+	if !strings.Contains(banner("v1", "u", 1, time.Second, true), "\x1b[") {
+		t.Error("colored banner has no escape codes")
 	}
 }

@@ -278,27 +278,37 @@ func (b *builder) cleanOutput() error {
 	return os.MkdirAll(b.out, 0o755)
 }
 
-// build generates the site in dir into out. serve skips the static files and
-// reads them from the source directory instead.
+// build generates the site in dir into out and reports how it went.
 func build(dir, out string, withStatic bool, memo *fetchMemo) error {
 	start := time.Now()
-	b, err := newBuilder(dir, out, memo)
+	n, err := buildSite(dir, out, withStatic, memo)
 	if err != nil {
 		return err
 	}
+	fmt.Printf("%d pages in %s\n", n, time.Since(start).Round(time.Millisecond))
+	return nil
+}
+
+// buildSite is build without the report; it returns the number of pages.
+// serve skips the static files and reads them from the source directory
+// instead.
+func buildSite(dir, out string, withStatic bool, memo *fetchMemo) (int, error) {
+	b, err := newBuilder(dir, out, memo)
+	if err != nil {
+		return 0, err
+	}
 	if err := b.cleanOutput(); err != nil {
-		return err
+		return 0, err
 	}
 	if withStatic {
 		if err := copyTree(filepath.Join(dir, "static"), b.out); err != nil {
-			return err
+			return 0, err
 		}
 	}
 	for _, step := range []func() error{b.stylesheet, b.renderContent, b.singles, b.home, b.fixed, b.archives, b.hogePages, b.feeds} {
 		if err := step(); err != nil {
-			return err
+			return 0, err
 		}
 	}
-	fmt.Printf("%d pages in %s\n", len(b.pages), time.Since(start).Round(time.Millisecond))
-	return nil
+	return len(b.pages), nil
 }

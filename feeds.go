@@ -47,10 +47,10 @@ func (b *builder) rss() error {
     <link>%[2]s/</link>
     <description>Recent content on %[1]s</description>
     <generator>literaldays</generator>
-    <language>ja</language>
+    <language>%[4]s</language>
     <lastBuildDate>%[3]s</lastBuildDate>
     <atom:link href="%[2]s/index.xml" rel="self" type="application/rss+xml" />
-`, xmlText(b.site.Title), base, time.Now().In(jst).Format(time.RFC1123Z))
+`, xmlText(b.site.Title), base, time.Now().In(b.site.Loc).Format(time.RFC1123Z), xmlText(b.site.Lang))
 
 	posts := b.section(b.site.PostsDir)
 	for _, p := range posts[:min(b.site.RSSLimit, len(posts))] {

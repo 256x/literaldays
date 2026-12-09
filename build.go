@@ -244,7 +244,7 @@ func newBuilder(dir, out string, memo *fetchMemo) (*builder, error) {
 		return nil, err
 	}
 	b := &builder{dir: dir, out: filepath.Clean(out), byURL: map[string]*Page{}}
-	b.site = Site{Config: conf, Year: time.Now().In(jst).Year()}
+	b.site = Site{Config: conf, Year: time.Now().In(conf.Loc).Year()}
 	if b.pages, err = loadPages(dir); err != nil {
 		return nil, err
 	}

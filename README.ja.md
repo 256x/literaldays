@@ -74,7 +74,7 @@ go tool literaldays build
 ## サイトの構成
 
 ```
-site.toml                title, base_url, posts_dir, rss_limit, [[menu]]
+site.toml                title, base_url, lang, timezone, posts_dir, rss_limit, [[menu]]
 content/posts/*.md       記事。/posts/<ファイル名>/ に出力
 content/*.md             固定ページ(about, archives, search など)。/<ファイル名>/ に出力
 templates/               base, home, single, list (必須), archives, search
@@ -187,7 +187,7 @@ literaldays fetch        # 新しい URL を data/ogp.json に追加
 
 | | |
 |---|---|
-| `.Site` | `Title`、`BaseURL`、`RSSLimit`、`Year`、`Menu`、`CSS`、`Integrity`(後ろの2つは `<link rel="stylesheet">` に使う) |
+| `.Site` | `Title`、`BaseURL`、`RSSLimit`、`Lang`、`Year`、`Menu`、`CSS`、`Integrity`(後ろの2つは `<link rel="stylesheet">` に使う) |
 | `.Title` | ページの `<title>`。ホームでは空 |
 | `.Page` | 記事: `Title`、`Date`、`Base`(ファイル名)、`URL`、`Content`、`Plain`、`Subtitle`、`Image` |
 | `.Prev`、`.Next` | 古い記事 / 新しい記事 |
@@ -218,5 +218,5 @@ literaldays fetch        # 新しい URL を data/ogp.json に追加
 
 ## 補足
 
-- 基本的には自分の日記のために作ってある。フィードは `lang=ja` で、日付は JST として読む
+- `site.toml` の `lang`(既定は `en`)でサイトの言語(フィードと `.Site.Lang`)、`timezone`(既定は `UTC`。`Asia/Tokyo` のような名前)でフッタの年とフィードの時刻を決める
 - MIT ライセンス

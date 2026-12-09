@@ -3,6 +3,10 @@ title = "My Site"
 base_url = "https://example.com"
 # The directory under content/ that holds the posts, and their address: /posts/.
 posts_dir = "posts"
+# The language of the site (<html lang>, the feed), and its time zone
+# (the year in the footer, the feed clock): a name such as "Asia/Tokyo".
+lang = "en"
+timezone = "UTC"
 # Posts in index.xml.
 rss_limit = 20
 

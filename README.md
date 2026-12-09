@@ -100,7 +100,7 @@ newer, for instance). Other hosts have a similar setting.
 ## Site layout
 
 ```
-site.toml                title, base_url, posts_dir, rss_limit, [[menu]]
+site.toml                title, base_url, lang, timezone, posts_dir, rss_limit, [[menu]]
 content/posts/*.md       the posts, at /posts/<file name>/
 content/*.md             fixed pages (about, archives, search ...), at /<file name>/
 templates/               base, home, single, list  (required), archives, search
@@ -242,7 +242,7 @@ another with `layout:` in its front matter, as `content/search.md` and
 
 | | |
 |---|---|
-| `.Site` | `Title`, `BaseURL`, `RSSLimit`, `Year`, `Menu`, `CSS`, `Integrity` (use the last two in `<link rel="stylesheet">`) |
+| `.Site` | `Title`, `BaseURL`, `RSSLimit`, `Lang`, `Year`, `Menu`, `CSS`, `Integrity` (use the last two in `<link rel="stylesheet">`) |
 | `.Title` | page `<title>`, empty on the home page |
 | `.Page` | the post: `Title`, `Date`, `Base` (file name), `URL`, `Content`, `Plain`, `Subtitle`, `Image` |
 | `.Prev`, `.Next` | older / newer post |
@@ -291,6 +291,7 @@ and what receives it belong to the site.
 
 ## Notes
 
-- Written for a diary in Japanese; feeds are marked `lang=ja` and dates
-  are read as JST.
+- `lang` (default `en`) is the language of the site, for the feed and `.Site.Lang`;
+  `timezone` (default `UTC`, or a name such as `Asia/Tokyo`) is the clock of
+  the footer year and the feed. Both are set in `site.toml`.
 - The generator is MIT licensed.

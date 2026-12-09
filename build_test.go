@@ -403,3 +403,24 @@ func TestHogeByFolder(t *testing.T) {
 		t.Error("a month with only hoge posts should have no archive page")
 	}
 }
+
+func TestLangTimezone(t *testing.T) {
+	dir := t.TempDir()
+	write := func(body string) {
+		if err := os.WriteFile(filepath.Join(dir, "site.toml"), []byte("base_url = \"https://example.test\"\n"+body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("")
+	if c, err := loadConfig(dir); err != nil || c.Lang != "en" || c.Loc.String() != "UTC" {
+		t.Errorf("defaults: lang %q, zone %v, %v", c.Lang, c.Loc, err)
+	}
+	write("lang = \"ja\"\ntimezone = \"Asia/Tokyo\"\n")
+	if c, err := loadConfig(dir); err != nil || c.Lang != "ja" || c.Loc.String() != "Asia/Tokyo" {
+		t.Errorf("set: lang %q, zone %v, %v", c.Lang, c.Loc, err)
+	}
+	write("timezone = \"Mars/Olympus\"\n")
+	if _, err := loadConfig(dir); err == nil {
+		t.Error("an unknown time zone should be rejected")
+	}
+}

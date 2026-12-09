@@ -10,19 +10,23 @@ import (
 	"slices"
 	"strings"
 	"time"
+	_ "time/tzdata" // zone names work on hosts without a zoneinfo database
 
 	"github.com/BurntSushi/toml"
 	"gopkg.in/yaml.v3"
 )
 
-var jst = time.FixedZone("JST", 9*60*60)
-
 func loadConfig(dir string) (Config, error) {
-	c := Config{RSSLimit: 20, HogePerPage: 12, PostsDir: "posts"}
+	c := Config{RSSLimit: 20, HogePerPage: 12, PostsDir: "posts", Lang: "en", Timezone: "UTC"}
 	if _, err := toml.DecodeFile(filepath.Join(dir, "site.toml"), &c); err != nil {
 		return c, err
 	}
 	c.BaseURL = strings.TrimSuffix(c.BaseURL, "/")
+	loc, err := time.LoadLocation(c.Timezone)
+	if err != nil {
+		return c, fmt.Errorf("site.toml: timezone must be a name such as \"UTC\" or \"Asia/Tokyo\": %v", err)
+	}
+	c.Loc = loc
 	switch {
 	case hostOf(c.BaseURL) == "":
 		return c, fmt.Errorf("site.toml: base_url must be an absolute URL")
@@ -49,6 +53,10 @@ type Config struct {
 	HogePerPage int        `toml:"hoge_per_page"`
 	PostsDir    string     `toml:"posts_dir"` // directory under content/ that holds the posts
 	Menu        []MenuItem `toml:"menu"`
+	Lang        string     `toml:"lang"`     // language code of the site, for <html lang> and the feed
+	Timezone    string     `toml:"timezone"` // IANA name; the clock of the footer year and the feed
+
+	Loc *time.Location `toml:"-"` // Timezone, loaded
 }
 
 // MenuItem is one [[menu]] entry of site.toml, for the templates to list.

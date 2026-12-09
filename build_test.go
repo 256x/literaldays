@@ -202,7 +202,7 @@ func TestInitStarter(t *testing.T) {
 	if err := build(dir, out, true, newFetchMemo()); err != nil {
 		t.Fatal(err)
 	}
-	for _, f := range []string{"index.html", "about/index.html", "of/index.html", "index.xml", "sitemap.xml", "img/sample.svg"} {
+	for _, f := range []string{"index.html", "about/index.html", "of/index.html", "search/index.html", "index.xml", "sitemap.xml", "img/sample.svg"} {
 		if _, err := os.Stat(filepath.Join(out, f)); err != nil {
 			t.Errorf("missing %s", f)
 		}
@@ -218,6 +218,12 @@ func TestInitStarter(t *testing.T) {
 		if !strings.Contains(second, want) {
 			t.Errorf("20260102 lacks %q", want)
 		}
+	}
+	if !strings.Contains(read(t, filepath.Join(out, "search/index.html")), "/index.json") {
+		t.Error("the search page does not load the index")
+	}
+	if !strings.Contains(read(t, filepath.Join(out, "index.json")), "is one post, and its file name") {
+		t.Error("the search index lacks the post text")
 	}
 	if strings.Contains(first+second, "LDSC") {
 		t.Error("a directive was left unexpanded")

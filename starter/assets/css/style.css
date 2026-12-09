@@ -26,3 +26,10 @@ footer { padding: 1.5rem 0; border-top: 1px solid var(--line); color: var(--meta
 .webcard-desc { margin: 0.2rem 0; font-size: 0.8rem; line-height: 1.5; color: var(--meta); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .webcard-url { font-size: 0.8rem; color: var(--meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 640px) { .webcard-thumb { flex-basis: 100px; } }
+
+/* search */
+#q { width: 100%; padding: 0.5rem 0; border: 0; border-bottom: 2px solid var(--line); background: transparent; font: inherit; outline: none; }
+#q:focus { border-color: var(--text); }
+.count { color: var(--meta); font-size: 0.9rem; min-height: 1.5rem; }
+.hit { margin: 1.2rem 0; }
+.hit p { margin: 0.2rem 0 0; color: var(--meta); font-size: 0.9rem; line-height: 1.6; }

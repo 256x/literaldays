@@ -6,9 +6,11 @@ ordinary Go templates. A site of 2,700 posts builds in about eight seconds.
 - Markdown with TOML or YAML front matter
 - Link cards: `@card URL` shows the title, image and description of any page
 - Embeds for images, YouTube and Spotify, and your own directives
-- RSS, sitemap, a JSON search index, per-tag and per-month archives
+- Full-text search, built in: a search page that needs no server
+- RSS and a sitemap
 - Previous / next links, and "same day in other years" links for a diary
-- No plugins and almost no configuration
+- No tags, no categories, no plugins, almost no configuration. If you need to
+  find something, search for it.
 
 ## Start
 
@@ -20,7 +22,7 @@ literaldays serve          # http://127.0.0.1:1313/, rebuilds on change
 literaldays build          # writes public/
 ```
 
-`init` writes a small working site (two posts, four templates, one stylesheet).
+`init` writes a small working site (two posts, a search page, a few templates, one stylesheet).
 It never overwrites files.
 
 ### Pin the version in your site repository
@@ -47,8 +49,8 @@ Hosts need Go available (set `GO_VERSION` on Cloudflare Pages).
 ```
 site.toml                title, base_url, rss_limit
 content/of/*.md          diary posts, at /of/<file name>/
-content/*.md             fixed pages (about ...), at /<file name>/
-templates/               base, home, single, list  (required)
+content/*.md             fixed pages (about, search ...), at /<file name>/
+templates/               base, home, single, list  (required), search
 templates/shortcodes/    one file per @directive
 assets/css/style.css     minified and fingerprinted
 static/                  copied as is
@@ -56,7 +58,7 @@ data/ogp.json            link card cache
 ```
 
 Posts must live in `content/of/`; that name is fixed. The newest post is the
-home page, `/of/` lists all posts, and `/archive/<tag>/` lists a tag.
+home page and `/of/` lists all posts.
 
 ### Front matter
 
@@ -64,14 +66,20 @@ home page, `/of/` lists all posts, and `/archive/<tag>/` lists a tag.
 ---
 title: "20260101"
 date: 2026-01-01
-tags: ["202601"]
 ---
 ```
 
-TOML (`+++`) works as well. Keys: `title`, `date`, `tags`, `layout`, `image`,
+TOML (`+++`) works as well. Keys: `title`, `date`, `layout`, `image`,
 `url` (override the address), `draft`. A post dated in the future is not
 published until that day. The first `###` heading of a post is its subtitle,
 which is shown in lists and the feed.
+
+## Search
+
+Every build writes `index.json`, the title and text of every post. The starter's
+`search.html` loads it and filters in the browser, so there is nothing to run
+and nothing to configure. Delete `content/search.md` and `templates/search.html`
+if you do not want it.
 
 ## Directives
 
@@ -124,8 +132,7 @@ engine Hugo uses. A page template defines `main`, and `base.html` wraps it:
 ```
 
 **Layouts**: `home`, `single`, `list` are required. A fixed page can choose
-another with `layout:` in its front matter; `archives` (a year-by-month table
-in `.Years`) and `search` are used only if the site has them.
+another with `layout:` in its front matter, as `content/search.md` does.
 
 **Data** (`.`):
 
@@ -133,11 +140,10 @@ in `.Years`) and `search` are used only if the site has them.
 |---|---|
 | `.Site` | `Title`, `BaseURL`, `RSSLimit`, `Year`, `CSS`, `Integrity` (use the last two in `<link rel="stylesheet">`) |
 | `.Title` | page `<title>`, empty on the home page |
-| `.Page` | the post: `Title`, `Date`, `Tags`, `Base` (file name), `URL`, `Content`, `Plain`, `Subtitle`, `Image` |
+| `.Page` | the post: `Title`, `Date`, `Base` (file name), `URL`, `Content`, `Plain`, `Subtitle`, `Image` |
 | `.Prev`, `.Next` | older / newer post |
 | `.Pages` | posts on a list page, newest first |
 | `.Same` | posts of the same month and day in other years |
-| `.Older`, `.Newer` | previous / next month on a month archive |
 
 **Functions**: `abs` (root-relative URL to absolute), `truncate N s`, `base`,
 `dir`, `linkify`, `num`, `srcattr` (an `src` attribute that keeps non-ASCII

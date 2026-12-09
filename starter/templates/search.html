@@ -1,0 +1,32 @@
+{{ define "main" }}
+<h1>{{ .Title }}</h1>
+<input type="search" id="q" placeholder="Search every post" autofocus>
+<p id="count" class="count"></p>
+<div id="results"></div>
+<script>
+fetch('/index.json').then(r => r.json()).then(posts => {
+  const q = document.getElementById('q');
+  const count = document.getElementById('count');
+  const results = document.getElementById('results');
+  const esc = s => s.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const run = () => {
+    const word = q.value.trim().toLowerCase();
+    results.innerHTML = '';
+    count.textContent = '';
+    if (!word) return;
+    const found = posts.filter(p => (p.title + '\n' + p.contents).toLowerCase().includes(word));
+    count.textContent = found.length + ' found';
+    for (const p of found) {
+      const i = p.contents.toLowerCase().indexOf(word);
+      const from = Math.max(0, i - 40);
+      const around = i < 0 ? p.contents.slice(0, 120) : p.contents.slice(from, i + word.length + 80);
+      const d = document.createElement('div');
+      d.className = 'hit';
+      d.innerHTML = '<a href="' + esc(p.permalink) + '">' + esc(p.title) + '</a><p>' + esc(around.replace(/\s+/g, ' ')) + '</p>';
+      results.append(d);
+    }
+  };
+  q.addEventListener('input', run);
+});
+</script>
+{{ end }}

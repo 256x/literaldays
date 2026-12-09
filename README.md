@@ -42,6 +42,7 @@ go tool literaldays build
 ```
 
 with output directory `public`. Run the `go get -tool` line again to upgrade.
+`go tool literaldays version` prints which release you are running.
 Hosts need Go available (set `GO_VERSION` on Cloudflare Pages).
 
 ## Site layout
@@ -152,7 +153,8 @@ another with `layout:` in its front matter, as `content/search.md` and
 
 **Functions**: `abs` (root-relative URL to absolute), `truncate N s`, `base`,
 `dir`, `linkify`, `num`, `srcattr` (an `src` attribute that keeps non-ASCII
-URLs readable), and `webcard` for link cards.
+URLs readable), `version` (the generator's release, such as `v0.3.1`, or `dev`
+for a build from source), and `webcard` for link cards.
 
 The starter templates are the shortest working example.
 

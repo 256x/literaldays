@@ -8,11 +8,12 @@ import (
 	"path/filepath"
 )
 
-const usage = `usage: literaldays <init|build|serve|fetch> [-C dir] [-o out] [-addr host:port]
+const usage = `usage: literaldays <init|build|serve|fetch|version> [-C dir] [-o out] [-addr host:port]
   init   create a new site in the given directory: init [dir]
   build  generate the site
   serve  preview locally, rebuilding on change
-  fetch  fill data/ogp.json for webcard URLs that are not cached yet`
+  fetch  fill data/ogp.json for webcard URLs that are not cached yet
+  version  print the version`
 
 func main() {
 	if len(os.Args) < 2 {
@@ -20,6 +21,9 @@ func main() {
 		os.Exit(2)
 	}
 	cmd := os.Args[1]
+	if cmd == "-v" || cmd == "--version" {
+		cmd = "version"
+	}
 	fl := flag.NewFlagSet(cmd, flag.ExitOnError)
 	dir := fl.String("C", ".", "site directory")
 	out := fl.String("o", "public", "output directory (relative to the site directory)")
@@ -33,6 +37,8 @@ func main() {
 
 	var err error
 	switch cmd {
+	case "version":
+		fmt.Println("literaldays", version())
 	case "init":
 		// The directory may be given as an argument: literaldays init mysite
 		target := *dir

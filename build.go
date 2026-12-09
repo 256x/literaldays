@@ -69,6 +69,7 @@ type builder struct {
 
 func (b *builder) funcs() template.FuncMap {
 	return template.FuncMap{
+		"version": version, // the generator's release, for a badge
 		"webcard": b.webcard,
 		"amzcard": amzcard,
 		"hoge": func(num string) *Page {

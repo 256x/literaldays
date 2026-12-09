@@ -288,3 +288,30 @@ func TestPostsDir(t *testing.T) {
 		}
 	}
 }
+
+func TestVersion(t *testing.T) {
+	if version() == "" {
+		t.Error("version is empty")
+	}
+	// Directives and templates can show it.
+	files := map[string]string{
+		"site.toml":                     "title = \"s\"\nbase_url = \"https://example.test\"\n",
+		"assets/css/style.css":          "a { color: red; }",
+		"static/.keep":                  "",
+		"templates/base.html":           `{{ template "main" . }}`,
+		"templates/shortcodes/ver.html": `v={{ version }}`,
+		"content/posts/a.md":            "+++\ndate = \"2020-01-01\"\n+++\n@ver\n",
+		"content/posts/_index.md":       "",
+		"templates/home.html":           `{{ define "main" }}{{ .Page.Content }}{{ end }}`,
+		"templates/single.html":         `{{ define "main" }}{{ .Page.Content }}{{ end }}`,
+		"templates/list.html":           `{{ define "main" }}{{ end }}`,
+	}
+	dir := writeSite(t, files)
+	out := filepath.Join(dir, "public")
+	if err := build(dir, out, true, newFetchMemo()); err != nil {
+		t.Fatal(err)
+	}
+	if got := read(t, filepath.Join(out, "posts/a/index.html")); !strings.Contains(got, "v="+version()) {
+		t.Errorf("page = %q", got)
+	}
+}

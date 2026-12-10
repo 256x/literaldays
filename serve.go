@@ -32,13 +32,41 @@ func latestMod(dir string) time.Time {
 	return t
 }
 
-// useColor is true when stdout is a terminal that should get colors.
-func useColor() bool {
-	if os.Getenv("NO_COLOR") != "" {
-		return false
-	}
+// isTerminal is true when stdout is a terminal.
+func isTerminal() bool {
 	i, err := os.Stdout.Stat()
 	return err == nil && i.Mode()&os.ModeCharDevice != 0
+}
+
+// useColor is true when stdout is a terminal that should get colors.
+func useColor() bool { return os.Getenv("NO_COLOR") == "" && isTerminal() }
+
+// working says that something is going on, so that a long first build does not
+// look like a hang. On a terminal it counts the seconds on one line, which the
+// returned function wipes; elsewhere the line is printed once.
+func working(label string, terminal bool) (done func()) {
+	if !terminal {
+		fmt.Println(label)
+		return func() {}
+	}
+	stop, stopped := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(stopped)
+		frames := []rune(`|/-\`)
+		start := time.Now()
+		tick := time.NewTicker(150 * time.Millisecond)
+		defer tick.Stop()
+		for i := 0; ; i++ {
+			fmt.Printf("\r  %c %s %ds ", frames[i%len(frames)], label, int(time.Since(start).Seconds()))
+			select {
+			case <-stop:
+				fmt.Printf("\r%*s\r", len(label)+16, "")
+				return
+			case <-tick.C:
+			}
+		}
+	}()
+	return func() { close(stop); <-stopped }
 }
 
 // paint wraps s in an ANSI style when color is on.
@@ -115,8 +143,13 @@ func serve(dir, addr string) error {
 		if !seen.IsZero() && !m.After(seen) {
 			return buildErr
 		}
+		done := func() {}
+		if first {
+			done = working("building the site...", isTerminal())
+		}
 		start := time.Now()
 		n, err := buildSite(dir, out, false, memo)
+		done()
 		took := time.Since(start)
 		seen, buildErr = m, err
 		if err != nil {

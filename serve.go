@@ -79,7 +79,7 @@ func paint(color bool, code, s string) string {
 
 // banner is what serve prints once it is ready.
 func banner(version, url string, pages int, took time.Duration, color bool) string {
-	return fmt.Sprintf("\n  %s  %s\n\n  %s  %s\n  %s  %d pages in %s\n  %s  content, templates, assets, data, site.toml\n\n  Ctrl+C to stop\n\n",
+	return fmt.Sprintf("\n  %s  %s\n\n  %s  %s\n  %s  %d pages in %s\n  %s  content, templates, assets, data, site.toml\n\n  Ctrl+C to terminate\n\n",
 		paint(color, "1", "literaldays"), paint(color, "2", version),
 		paint(color, "2", "Local"), paint(color, "36", url),
 		paint(color, "2", "Built"), pages, took.Round(time.Millisecond),

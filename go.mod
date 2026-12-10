@@ -1,4 +1,4 @@
-module github.com/256x/literaldays
+module github.com/256x/day
 
 go 1.26.0
 

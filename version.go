@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-const modulePath = "github.com/256x/literaldays"
+const modulePath = "github.com/256x/day"
 
 // version is the release this binary was built from, such as "v0.3.1". It is
 // "dev" for a build from a working copy, where Go records no release.

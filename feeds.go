@@ -46,7 +46,7 @@ func (b *builder) rss() error {
     <title>%[1]s</title>
     <link>%[2]s/</link>
     <description>Recent content on %[1]s</description>
-    <generator>literaldays</generator>
+    <generator>Literal Day</generator>
     <language>%[4]s</language>
     <lastBuildDate>%[3]s</lastBuildDate>
     <atom:link href="%[2]s/index.xml" rel="self" type="application/rss+xml" />

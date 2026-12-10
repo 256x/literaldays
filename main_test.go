@@ -69,7 +69,7 @@ func TestDirectives(t *testing.T) {
 
 func TestBanner(t *testing.T) {
 	plain := banner("v1.2.3", "http://localhost:1313/", 5, 343*time.Millisecond, false)
-	for _, want := range []string{"literaldays  v1.2.3", "http://localhost:1313/", "5 pages in 343ms", "Ctrl+C"} {
+	for _, want := range []string{"Literal Day  v1.2.3", "http://localhost:1313/", "5 pages in 343ms", "Ctrl+C"} {
 		if !strings.Contains(plain, want) {
 			t.Errorf("banner lacks %q:\n%s", want, plain)
 		}

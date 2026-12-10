@@ -1,4 +1,4 @@
-# literaldays
+# Literal Day
 
 English | [日本語](README.ja.md)
 
@@ -42,11 +42,11 @@ organize never.
 ## Start
 
 ```
-go install github.com/256x/literaldays@latest
-literaldays init mysite
+go install github.com/256x/day@latest
+day init mysite
 cd mysite
-literaldays serve          # http://localhost:1313/, rebuilds and reloads on change
-literaldays build          # writes public/
+day serve          # http://localhost:1313/, rebuilds and reloads on change
+day build          # writes public/
 ```
 
 Open the preview as `localhost`, not `127.0.0.1`: YouTube refuses to play embedded

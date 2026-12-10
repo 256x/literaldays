@@ -102,7 +102,7 @@ func (c *ogpCache) get(u string, limit int64) ([]byte, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	req.Header.Set("User-Agent", "literaldays")
+	req.Header.Set("User-Agent", "literalday")
 	res, err := c.client.Do(req)
 	if err != nil {
 		return nil, "", err

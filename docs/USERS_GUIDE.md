@@ -1,4 +1,4 @@
-# literaldays users guide
+# Literal Day users guide
 
 English | [日本語](USERS_GUIDE.ja.md)
 
@@ -6,10 +6,10 @@ English | [日本語](USERS_GUIDE.ja.md)
 
 ## Publish
 
-The result of `literaldays build` is plain files in `public/`: no server and
+The result of `day build` is plain files in `public/`: no server and
 no runtime. Two ways to put them online.
 
-**Build here, upload the folder.** Run `literaldays build` on your own machine
+**Build here, upload the folder.** Run `day build` on your own machine
 and copy `public/` to whatever serves static files: `rsync` to your own server,
 a GitHub Pages branch, Netlify's drag and drop, Cloudflare Pages' direct upload,
 an S3 bucket. The host needs nothing but the files.
@@ -27,20 +27,20 @@ site repository, once:
 
 ```
 go mod init github.com/you/site
-go get -tool github.com/256x/literaldays@latest
+go get -tool github.com/256x/day@latest
 ```
 
 Then the build command is always the same:
 
 ```
-go tool literaldays build
+go tool day build
 ```
 
 with output directory `public`. Run the `go get -tool` line again to upgrade.
-`go tool literaldays version` prints which release you are running.
+`go tool day version` prints which release you are running.
 
 The host needs Go. The `tool` line in `go.mod` is from Go 1.24, and
-literaldays itself needs Go 1.26 (one of its libraries does), so `go get -tool`
+Literal Day itself needs Go 1.26 (one of its libraries does), so `go get -tool`
 raises the `go` line of your site to that. An older Go downloads the toolchain
 it needs by itself, but on a host it is simpler to ask for a version: on
 Cloudflare Pages set the environment variable `GO_VERSION` (to `1.26.0` or
@@ -160,7 +160,7 @@ Pages are fetched while building when they are not cached. To avoid network
 access on every build, cache them once:
 
 ```
-literaldays fetch        # adds new URLs to data/ogp.json
+day fetch        # adds new URLs to data/ogp.json
 ```
 
 Commit `data/ogp.json`. Cached cards are used as they are, with no network.
@@ -178,7 +178,7 @@ Create `templates/shortcodes/hello.html`:
 and write `@hello world` in a post. `.Get 0`, `.Get 1` … are the
 space-separated words after the name; `.Page` is the post being rendered.
 The starter's about page has one, `@ldbadge`: a badge that shows the version of
-literaldays, with the `version` function.
+Literal Day, with the `version` function.
 
 ### Bookmarklet
 

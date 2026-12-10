@@ -48,9 +48,9 @@ func initSite(dir string) error {
 	}
 	fmt.Printf("created a site in %s (%d files)\n", dir, len(files))
 	if dir == "." {
-		fmt.Println("next: edit site.toml, then run: literaldays serve")
+		fmt.Println("next: edit site.toml, then run: day serve")
 	} else {
-		fmt.Printf("next: cd %s, edit site.toml, then run: literaldays serve\n", dir)
+		fmt.Printf("next: cd %s, edit site.toml, then run: day serve\n", dir)
 	}
 	return nil
 }

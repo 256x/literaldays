@@ -1,4 +1,4 @@
-# literaldays ユーザーズガイド
+# Literal Day ユーザーズガイド
 
 [English](USERS_GUIDE.md) | 日本語
 
@@ -6,11 +6,11 @@
 
 ## 公開する
 
-`literaldays build` の結果は `public/` の中の普通のファイルで、サーバーも実行環境も要らない。公開の方法は2つある。
+`day build` の結果は `public/` の中の普通のファイルで、サーバーも実行環境も要らない。公開の方法は2つある。
 
 **手元でビルドして、フォルダをアップロードする。**
 
-自分のマシンで `literaldays build` を実行し、`public/` を静的ファイルを配信できる場所にコピーする。自前サーバーへの `rsync`、GitHub Pages のブランチ、Netlify のドラッグ&ドロップ、Cloudflare Pages の直接アップロード、S3 のバケットなど。ホスト側に必要なのはファイルだけ。
+自分のマシンで `day build` を実行し、`public/` を静的ファイルを配信できる場所にコピーする。自前サーバーへの `rsync`、GitHub Pages のブランチ、Netlify のドラッグ&ドロップ、Cloudflare Pages の直接アップロード、S3 のバケットなど。ホスト側に必要なのはファイルだけ。
 
 **ホストにビルドさせる。**
 
@@ -22,18 +22,18 @@
 
 ```
 go mod init github.com/you/site
-go get -tool github.com/256x/literaldays@latest
+go get -tool github.com/256x/day@latest
 ```
 
 そうすれば、ビルドコマンドは常に同じになる。
 
 ```
-go tool literaldays build
+go tool day build
 ```
 
-出力ディレクトリは `public`。更新するときは、`go get -tool` の行をもう一度実行する。`go tool literaldays version` で、使っているリリースが分かる。
+出力ディレクトリは `public`。更新するときは、`go get -tool` の行をもう一度実行する。`go tool day version` で、使っているリリースが分かる。
 
-ホストには Go が必要。`go.mod` の `tool` 行は Go 1.24 からの機能で、literaldays 自体も Go 1.26 を必要とする(依存ライブラリの1つが要求するため)。そのため `go get -tool` を実行すると、サイトの `go` 行もその版に上がる。古い Go でも必要なツールチェーンは自動で取得されるが、ホストでは版を指定するほうが簡単。Cloudflare Pages なら、環境変数 `GO_VERSION` を設定する(たとえば `1.26.0` 以上)。ほかのホストにも同様の設定がある。
+ホストには Go が必要。`go.mod` の `tool` 行は Go 1.24 からの機能で、Literal Day 自体も Go 1.26 を必要とする(依存ライブラリの1つが要求するため)。そのため `go get -tool` を実行すると、サイトの `go` 行もその版に上がる。古い Go でも必要なツールチェーンは自動で取得されるが、ホストでは版を指定するほうが簡単。Cloudflare Pages なら、環境変数 `GO_VERSION` を設定する(たとえば `1.26.0` 以上)。ほかのホストにも同様の設定がある。
 
 ## サイトの構成
 
@@ -126,7 +126,7 @@ icon = "fa-regular fa-calendar"   # 省略可
 キャッシュに無いページは、ビルド中に取得する。ビルドのたびにネットワークへ接続したくなければ、一度キャッシュしておく。
 
 ```
-literaldays fetch        # 新しい URL を data/ogp.json に追加
+day fetch        # 新しい URL を data/ogp.json に追加
 ```
 
 `data/ogp.json` はコミットしておく。キャッシュ済みのカードは、ネットワーク無しでそのまま使われる。取得したくない URL は、このファイルに `"https://…": {}` と書いておく。自分のサイト(`base_url`)へのリンクは、ローカルの記事から取得する。
@@ -139,7 +139,7 @@ literaldays fetch        # 新しい URL を data/ogp.json に追加
 <p>Hello, {{ .Get 0 }}!</p>
 ```
 
-記事に `@hello world` と書く。`.Get 0`、`.Get 1` … は、名前の後ろに空白で区切って書いた語。`.Page` は、いま表示している記事。雛形の about ページに、例として `@ldbadge`(`version` 関数で、literaldays の版を表示するバッジ)が入っている。
+記事に `@hello world` と書く。`.Get 0`、`.Get 1` … は、名前の後ろに空白で区切って書いた語。`.Page` は、いま表示している記事。雛形の about ページに、例として `@ldbadge`(`version` 関数で、Literal Day の版を表示するバッジ)が入っている。
 
 ### ブックマークレット
 

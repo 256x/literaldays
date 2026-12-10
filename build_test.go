@@ -424,3 +424,25 @@ func TestLangTimezone(t *testing.T) {
 		t.Error("an unknown time zone should be rejected")
 	}
 }
+
+// A failed build must not leave an output that the next build refuses.
+func TestBuildRecovers(t *testing.T) {
+	dir := t.TempDir()
+	if err := initSite(dir); err != nil {
+		t.Fatal(err)
+	}
+	bad := filepath.Join(dir, "content", "posts", "bad.md")
+	if err := os.WriteFile(bad, []byte("@nosuch\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out := filepath.Join(dir, "public")
+	if err := build(dir, out, true, newFetchMemo()); err == nil {
+		t.Fatal("an unknown directive should fail the build")
+	}
+	if err := os.Remove(bad); err != nil {
+		t.Fatal(err)
+	}
+	if err := build(dir, out, true, newFetchMemo()); err != nil {
+		t.Fatal(err)
+	}
+}

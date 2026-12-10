@@ -300,15 +300,26 @@ func buildSite(dir, out string, withStatic bool, memo *fetchMemo) (int, error) {
 	if err := b.cleanOutput(); err != nil {
 		return 0, err
 	}
+	if err := b.writeAll(dir, withStatic); err != nil {
+		// A half-written output has no index.html, so the next build would
+		// not recognize it as its own: take it away.
+		os.RemoveAll(b.out)
+		return 0, err
+	}
+	return len(b.pages), nil
+}
+
+// writeAll fills the emptied output directory.
+func (b *builder) writeAll(dir string, withStatic bool) error {
 	if withStatic {
 		if err := copyTree(filepath.Join(dir, "static"), b.out); err != nil {
-			return 0, err
+			return err
 		}
 	}
 	for _, step := range []func() error{b.stylesheet, b.renderContent, b.singles, b.home, b.fixed, b.archives, b.hogePages, b.feeds} {
 		if err := step(); err != nil {
-			return 0, err
+			return err
 		}
 	}
-	return len(b.pages), nil
+	return nil
 }

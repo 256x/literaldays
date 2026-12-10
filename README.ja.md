@@ -32,7 +32,7 @@
 go install github.com/256x/literaldays@latest
 literaldays init mysite
 cd mysite
-literaldays serve          # http://localhost:1313/ 。変更すると再ビルド
+literaldays serve          # http://localhost:1313/ 。変更すると再ビルドして画面も更新
 literaldays build          # public/ に出力
 ```
 

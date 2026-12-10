@@ -45,7 +45,7 @@ organize never.
 go install github.com/256x/literaldays@latest
 literaldays init mysite
 cd mysite
-literaldays serve          # http://localhost:1313/, rebuilds on change
+literaldays serve          # http://localhost:1313/, rebuilds and reloads on change
 literaldays build          # writes public/
 ```
 

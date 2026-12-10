@@ -2,10 +2,15 @@ package main
 
 import (
 	"fmt"
+	"html"
+	"io"
 	"io/fs"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -51,6 +56,37 @@ func banner(version, url string, pages int, took time.Duration, color bool) stri
 		paint(color, "2", "Local"), paint(color, "36", url),
 		paint(color, "2", "Built"), pages, took.Round(time.Millisecond),
 		paint(color, "2", "Watch"))
+}
+
+// revPath answers with the revision of the build being served.
+const revPath = "/_literaldays/rev"
+
+// reloader is added to the HTML pages that serve sends, never to the output of
+// build: it reloads the page once the revision is no longer rev.
+func reloader(rev string) string {
+	return `<script>setInterval(async()=>{try{const r=await fetch("` + revPath + `",{cache:"no-store"});if(r.ok&&await r.text()!=="` + rev + `")location.reload()}catch{}},1000)</script>`
+}
+
+// htmlFile returns the page under out that answers urlPath, or "" if the path
+// is not an HTML page: those are left to the file server, redirects included.
+func htmlFile(out, urlPath string) string {
+	p := path.Clean("/" + urlPath)
+	if strings.HasSuffix(urlPath, "/") {
+		p = path.Join(p, "index.html")
+	}
+	if path.Ext(p) != ".html" || strings.HasSuffix(urlPath, "/index.html") {
+		return ""
+	}
+	return filepath.Join(out, filepath.FromSlash(p))
+}
+
+// writeHTML sends a page with the reload script, uncached.
+func writeHTML(w http.ResponseWriter, status int, body []byte, rev string) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(status)
+	w.Write(body)
+	io.WriteString(w, reloader(rev))
 }
 
 func serve(dir, addr string) error {
@@ -112,16 +148,28 @@ func serve(dir, addr string) error {
 	pages := http.FileServer(http.Dir(out))
 	static := http.FileServer(http.Dir(filepath.Join(dir, "static")))
 	return http.ListenAndServe(addr, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if err := rebuild(false); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
+		err := rebuild(false)
 		mu.RLock()
 		defer mu.RUnlock()
+		rev := strconv.FormatInt(seen.UnixNano(), 10)
+		switch {
+		case r.URL.Path == revPath:
+			io.WriteString(w, rev)
+			return
+		case err != nil:
+			writeHTML(w, http.StatusInternalServerError, []byte("<pre>"+html.EscapeString(err.Error())+"</pre>"), rev)
+			return
+		}
 		p := filepath.Join(dir, "static", filepath.FromSlash(filepath.Clean("/"+r.URL.Path)))
 		if i, err := os.Stat(p); err == nil && !i.IsDir() {
 			static.ServeHTTP(w, r)
 			return
+		}
+		if f := htmlFile(out, r.URL.Path); f != "" {
+			if body, err := os.ReadFile(f); err == nil {
+				writeHTML(w, http.StatusOK, body, rev)
+				return
+			}
 		}
 		pages.ServeHTTP(w, r)
 	}))

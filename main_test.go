@@ -1,6 +1,7 @@
 package main
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -78,5 +79,22 @@ func TestBanner(t *testing.T) {
 	}
 	if !strings.Contains(banner("v1", "u", 1, time.Second, true), "\x1b[") {
 		t.Error("colored banner has no escape codes")
+	}
+}
+
+func TestHTMLFile(t *testing.T) {
+	for url, want := range map[string]string{
+		"/":              "out/index.html",
+		"/posts/a/":      "out/posts/a/index.html",
+		"/x.html":        "out/x.html",
+		"/posts/a":       "",
+		"/index.xml":     "",
+		"/css/style.css": "",
+		"/a/index.html":  "",
+		"/../../etc/":    "out/etc/index.html",
+	} {
+		if got := htmlFile("out", url); got != filepath.FromSlash(want) {
+			t.Errorf("htmlFile(%q) = %q, want %q", url, got, want)
+		}
 	}
 }

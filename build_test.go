@@ -226,7 +226,7 @@ func TestInitStarter(t *testing.T) {
 		}
 	}
 	about := read(t, filepath.Join(out, "about/index.html"))
-	if !strings.Contains(about, ">Literal Day</text>") || !strings.Contains(about, ">"+version()+"</text>") {
+	if !strings.Contains(about, ">literalday</text>") || !strings.Contains(about, ">"+version()+"</text>") {
 		t.Errorf("the about page lacks the version badge:\n%s", about)
 	}
 	home := read(t, filepath.Join(out, "index.html"))

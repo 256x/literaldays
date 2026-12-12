@@ -57,6 +57,7 @@ type View struct {
 }
 
 type builder struct {
+	local      bool // building for serve
 	dir, out   string
 	site       Site
 	pages      []*Page
@@ -84,7 +85,7 @@ func (b *builder) funcs() template.FuncMap {
 		"dir":      path.Dir,
 		"truncate": truncate,
 		"num":      func(n int) string { return fmt.Sprintf("%04d", n) },
-		"abs":      func(u string) string { return b.site.BaseURL + u },
+		"abs":      func(u string) string { return b.linkBase() + u },
 		// srcattr keeps non-ASCII image URLs readable instead of re-escaping them.
 		"srcattr": func(u string) template.HTMLAttr {
 			return template.HTMLAttr(`src="` + html.EscapeString(u) + `"`)
@@ -264,6 +265,15 @@ func newBuilder(dir, out string, memo *fetchMemo) (*builder, error) {
 	return b, b.loadTemplates()
 }
 
+// linkBase is what goes in front of a link to another page of the site. A
+// preview has nothing in front, so that its links stay on the preview server.
+func (b *builder) linkBase() string {
+	if b.local {
+		return ""
+	}
+	return b.site.BaseURL
+}
+
 // cleanOutput empties the output directory. It only ever deletes a directory
 // that is missing, empty, or a previous build.
 func (b *builder) cleanOutput() error {
@@ -281,7 +291,7 @@ func (b *builder) cleanOutput() error {
 // build generates the site in dir into out and reports how it went.
 func build(dir, out string, withStatic bool, memo *fetchMemo) error {
 	start := time.Now()
-	n, err := buildSite(dir, out, withStatic, memo)
+	n, err := buildSite(dir, out, withStatic, false, memo)
 	if err != nil {
 		return err
 	}
@@ -291,12 +301,13 @@ func build(dir, out string, withStatic bool, memo *fetchMemo) error {
 
 // buildSite is build without the report; it returns the number of pages.
 // serve skips the static files and reads them from the source directory
-// instead.
-func buildSite(dir, out string, withStatic bool, memo *fetchMemo) (int, error) {
+// instead, and sets local.
+func buildSite(dir, out string, withStatic, local bool, memo *fetchMemo) (int, error) {
 	b, err := newBuilder(dir, out, memo)
 	if err != nil {
 		return 0, err
 	}
+	b.local = local
 	if err := b.cleanOutput(); err != nil {
 		return 0, err
 	}

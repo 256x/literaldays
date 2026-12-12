@@ -148,7 +148,7 @@ func serve(dir, addr string) error {
 			done = working("building the site...", isTerminal())
 		}
 		start := time.Now()
-		n, err := buildSite(dir, out, false, memo)
+		n, err := buildSite(dir, out, false, true, memo)
 		done()
 		took := time.Since(start)
 		seen, buildErr = m, err

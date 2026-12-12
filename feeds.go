@@ -83,7 +83,7 @@ func (b *builder) searchIndex() error {
 	}
 	var index []entry
 	for _, p := range b.section(b.site.PostsDir) {
-		index = append(index, entry{p.Title, p.Subtitle, html.UnescapeString(p.Plain), b.site.BaseURL + p.URL, p.Date.Format("20060102"), p.Base})
+		index = append(index, entry{p.Title, p.Subtitle, html.UnescapeString(p.Plain), b.linkBase() + p.URL, p.Date.Format("20060102"), p.Base})
 	}
 	j, err := json.Marshal(index)
 	if err != nil {

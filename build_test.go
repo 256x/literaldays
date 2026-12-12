@@ -446,3 +446,26 @@ func TestBuildRecovers(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// A preview must not link to the published site.
+func TestLocalLinks(t *testing.T) {
+	dir := t.TempDir()
+	if err := initSite(dir); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(dir, "data"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "data", "ogp.json"), []byte(`{"https://go.dev/": {"title": "x"}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out := filepath.Join(dir, "public")
+	if _, err := buildSite(dir, out, false, true, newFetchMemo()); err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range []string{"index.html", "posts/index.html", "posts/20260102/index.html", "index.json"} {
+		if strings.Contains(read(t, filepath.Join(out, f)), "https://example.com/posts/") {
+			t.Errorf("%s links to the published site", f)
+		}
+	}
+}
